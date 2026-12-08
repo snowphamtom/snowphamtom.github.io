@@ -7,7 +7,8 @@
   var paused = false;
   try { paused = sessionStorage.getItem('sy-motion') === 'off'; } catch(e){}
   var vids = [].slice.call(document.querySelectorAll('video[data-src]'));
-  function load(v){ if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', function(){ v.classList.add('on'); }, {once:true}); } }
+  var small = innerWidth < 760;
+  function load(v){ if (!v.src) { v.src = (small && v.dataset.srcSm) ? v.dataset.srcSm : v.dataset.src; v.addEventListener('playing', function(){ v.classList.add('on'); }, {once:true}); } }
   function play(v){ if (paused) return; load(v); var p = v.play(); if (p && p.catch) p.catch(function(){}); }
   var io = new IntersectionObserver(function(es){
     es.forEach(function(e){ var v = e.target; if (e.isIntersecting) play(v); else if (v.src) v.pause(); });
