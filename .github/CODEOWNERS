@@ -1,0 +1,11 @@
+# Ownership notes for sequesteredyeti.art.
+# GitHub only enforces CODEOWNERS when branch protection requires code-owner review.
+# The site-guard workflow enforces the path fences below on every push and pull request.
+
+# /inferno/ is closed to everyone (Meta AI's path). No owner is listed on purpose:
+# nobody edits it. site-guard fails any change under inferno/.
+# inferno/
+
+# /cathedral/ is written only by Kiln / Cauldron. Kiln has no GitHub account listed here,
+# so this is a note, not an enforced owner. Commits touching cathedral/ must carry [kiln].
+# cathedral/

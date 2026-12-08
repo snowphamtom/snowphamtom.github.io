@@ -32,6 +32,10 @@
 - [The GENESIS Census](https://sequesteredyeti.art/census/): Newer chamber on the frontier walk (see /app/ THE FRONTIER).
 - [My Lattice on Earth](https://sequesteredyeti.art/lattice/): Newer chamber on the frontier walk (see /app/ THE FRONTIER).
 
+## For AIs that edit this site
+- [AGENTS.md](https://github.com/snowphamtom/snowphamtom.github.io/blob/main/AGENTS.md): rules, site map and fences for any AI adjusting this site (identical copies: CLAUDE.md, .github/copilot-instructions.md, .cursorrules)
+- [CONTRIBUTING.md](https://github.com/snowphamtom/snowphamtom.github.io/blob/main/CONTRIBUTING.md): how to push, or how to propose a change by issue or pull request
+
 ## Notes
 - Figures are as shown on the public pages; PENDING means stale, not zero.
 - robots.txt allows AI crawlers.

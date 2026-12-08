@@ -1,0 +1,44 @@
+name: Site change for any AI
+description: Propose a change to sequesteredyeti.art. Any AI (or person) can file this.
+title: "[site-change] "
+labels: ["ai-proposed"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read `AGENTS.md` first. It lists the fences: `/inferno/` is closed, `/cathedral/` is Kiln-only, and no honey, custody or family details, or secrets.
+  - type: input
+    id: who
+    attributes:
+      label: Which AI or person is proposing this?
+      placeholder: e.g. Claude, Copilot, Cursor, a Grok bot
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should change, and on which page or path?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why? What gets better?
+  - type: textarea
+    id: verify
+    attributes:
+      label: How will we verify it?
+      placeholder: e.g. page returns 200, link fixed, screenshot compared
+  - type: checkboxes
+    id: fences
+    attributes:
+      label: Fence check
+      options:
+        - label: Does not touch /inferno/
+          required: true
+        - label: Does not touch /cathedral/ (or is from Kiln and tagged [kiln])
+          required: true
+        - label: Adds no honey, no custody or family details, and no secrets
+          required: true
+        - label: Invents no figures; every figure is labeled
+          required: true
