@@ -909,7 +909,7 @@ button.on{ border-color:rgba(94,234,212,.85)!important; color:var(--admit)!impor
   pointer-events:none; opacity:0.88;
 }
 #specBar i{
-  display:block; width:3px; min-height:2px; border-radius:1px 1px 0 0;
+  display:block; width:3px; height:42px; border-radius:1px 1px 0 0; will-change:transform;
   background:linear-gradient(180deg, #fde047 0%, #e879f9 45%, #22d3ee 100%);
   box-shadow:0 0 8px rgba(34,211,238,0.55), 0 0 14px rgba(232,121,249,0.25);
   transform-origin:bottom center;
@@ -1012,7 +1012,7 @@ details.th-thread>summary .th-tip{color:#5b6c8f;font-family:ui-monospace,SFMono-
 </header>
 <div id="weaveStrip" class="mono" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 10px;font-size:11px;color:#8595b8;border-bottom:1px solid #1d2a47">
   <span style="letter-spacing:.18em">WEAVE · 0.125 FPS · 8S CADENCE</span>
-  <span id="wvPats"></span>
+  <span id="wvPats"><span style="border:1px solid #35ffc4;border-radius:12px;padding:2px 8px;margin-right:4px;color:#8595b8">P1 · 0</span><span style="border:1px solid #ffd94a;border-radius:12px;padding:2px 8px;margin-right:4px;color:#8595b8">P2 · 0</span><span style="border:1px solid #ff7a59;border-radius:12px;padding:2px 8px;margin-right:4px;color:#8595b8">P3 · 0</span><span style="border:1px solid #57c8ff;border-radius:12px;padding:2px 8px;margin-right:4px;color:#8595b8">P4 · 0</span><span style="border:1px solid #b78cff;border-radius:12px;padding:2px 8px;margin-right:4px;color:#8595b8">P5 · 0</span><span style="border:1px solid #ff6fa5;border-radius:12px;padding:2px 8px;margin-right:4px;color:#8595b8">P6 · 0</span><span style="border:1px solid #b6ff4a;border-radius:12px;padding:2px 8px;margin-right:4px;color:#8595b8">P7 · 0</span></span>
   <span id="wvFrame">FRAME 0 · 0/7 IGNITED</span>
   <span style="opacity:.65">pattern k repeats k× per frame · staggered ignition · field rotates one step per frame</span>
 </div>
@@ -5216,7 +5216,7 @@ requestAnimationFrame(frame); seedField(W<=900?3500:9000); seedFog(); seedInkDro
     spec._filled=1;
     const bars=W<=480?40:64;
     let s="";
-    for(let i=0;i<bars;i++) s+='<i style="height:'+(6+((i*37)%26))+'px"></i>';
+    for(let i=0;i<bars;i++) s+='<i style="transform:scaleY('+((6+((i*37)%26))/42).toFixed(3)+')"></i>';
     spec.innerHTML=s;
     const els=spec.children;
     let t0=performance.now();
@@ -5227,7 +5227,7 @@ requestAnimationFrame(frame); seedField(W<=900?3500:9000); seedFog(); seedInkDro
         const h=5+Math.abs(Math.sin(t*TEMPO.base*4.8*drive+i*0.42))*24
                +Math.abs(Math.sin(t*TEMPO.base*7.2*drive+i*0.95))*12
                +Math.abs(Math.sin(t*TEMPO.base*2.1+i*0.17))*6;
-        els[i].style.height=h.toFixed(1)+"px";
+        els[i].style.transform="scaleY("+(h/42).toFixed(3)+")"; /* was height: transform keeps it off layout (CLS 0) */
         const hue=Math.floor(186+((i/els.length)*126)+20*Math.sin(t*TEMPO.base+i));
         els[i].style.background="linear-gradient(180deg, hsl("+hue+" 95% 62%) 0%, hsl(186 90% 55%) 100%)";
       }
@@ -5631,10 +5631,10 @@ wireSortDesk();
   var FRAME_MS=FAST?800:8000;
   var COLORS=["#35ffc4","#ffd94a","#ff7a59","#57c8ff","#b78cff","#ff6fa5","#b6ff4a"];
   var host=document.getElementById("wvPats"), chips=[];
-  if(host){ for(var k=1;k<=7;k++){ var sp=document.createElement("span");
+  if(host){ for(var k=1;k<=7;k++){ var sp=host.children[k-1]||host.appendChild(document.createElement("span")); /* chips ship in the HTML so the strip never jumps */
     sp.textContent="P"+k+" · 0";
     sp.style.cssText="border:1px solid "+COLORS[k-1]+";border-radius:12px;padding:2px 8px;margin-right:4px;color:#8595b8";
-    host.appendChild(sp); chips.push(sp); } }
+    chips.push(sp); } }
   var T0=performance.now(), lastF=-1;
   function tick(now){
     var t=(now-T0)/FRAME_MS, frame=Math.floor(t), frac=t-frame;
