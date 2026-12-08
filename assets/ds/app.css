@@ -51,4 +51,5 @@ td.mono,.mono{ color:var(--fg-3); }
   }
 }
 @media (prefers-contrast: more){ h1{ -webkit-text-fill-color:#fff; background:none; } .wrap::before{ display:none; } }
-h1{ view-transition-name:site-title; }
+/* the bar mark (bar.css) carries site-title now, so the bar holds still between pages */
+.ds-bar ~ .wrap{ padding-top:calc(var(--s-8) + var(--ds-bar-h)); }

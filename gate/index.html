@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/assets/ds/type.css">
 <link rel="stylesheet" href="/assets/ds/motion.css">
 <link rel="stylesheet" href="/assets/ds/components.css">
+<link rel="stylesheet" href="/assets/ds/bar.css">
 <script src="/assets/ds/hero-gate.js" defer></script>
 <style>
   /* Page layer for the homepage. Tokens, type, motion and components live in /assets/ds/. */
@@ -45,7 +46,7 @@
   .cta-row{display:flex;flex-wrap:wrap;gap:var(--s-3)}
   @media (prefers-contrast:more){.hero .bignum{-webkit-text-fill-color:currentColor;background:none}.hero canvas{display:none}}
 
-  .live-strip{position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--ink-0) 82%,transparent);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-block:1px solid var(--line)}
+  .live-strip{position:sticky;top:var(--ds-bar-h,0);z-index:20;background:color-mix(in oklab,var(--ink-0) 82%,transparent);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border-block:1px solid var(--line)}
   .live-strip .in{max-width:var(--page);margin:0 auto;padding:var(--s-3) var(--gutter);display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-6);font-family:var(--font-mono);font-size:var(--step--2);color:var(--fg-3)}
   .live-strip b{color:var(--signal);font-weight:600}
   .live-strip .st{font-family:var(--font-mono);letter-spacing:.02em;text-transform:none;font-size:1em}
@@ -167,6 +168,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<div class="ds-bar"><a class="ds-mark" href="/" data-vt="site-title">Sequestered Yeti</a>
+<nav aria-label="Primary" data-vt="site-nav"><a href="/#systems">Systems</a><a href="/#play">Play</a><a href="/gate/" aria-current="page">The Gate</a></nav></div>
 <div class="ds-progress" aria-hidden="true"></div>
 
 <header class="hero ds-grain">
@@ -175,7 +178,7 @@
   <div class="shade"></div>
   <div class="in">
     <p class="kicker">Monsters Ink LLC &middot; 55th Wing &middot; Offutt AFB</p>
-    <h1 data-vt="site-title">JET ONLY FLIES<br>WHAT <span class="cy">PASSED</span>.</h1>
+    <h1>JET ONLY FLIES<br>WHAT <span class="cy">PASSED</span>.</h1>
     <div class="bignum"><span class="cur">$</span>368.8M</div>
     <p class="sub">The refusal that saves <b>$368.8M</b>. A ground gate that refuses to fly failures &mdash; eight checks, <b>PASS 8/8 = FLY</b>, any FAIL = HOLD on the ground. No new hardware in the jet. No flight-cert change. Every dollar below is re-mathed in 30 seconds.</p>
     <div class="cta-row">

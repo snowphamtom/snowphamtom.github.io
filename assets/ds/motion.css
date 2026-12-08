@@ -10,6 +10,7 @@
 @keyframes vt-out{ to{ opacity:0; transform:translateY(-8px) scale(.995); filter:blur(2px); } }
 @keyframes vt-in{ from{ opacity:0; transform:translateY(12px); } }
 [data-vt="site-title"]{ view-transition-name:site-title; }
+[data-vt="site-nav"]{ view-transition-name:site-nav; }
 
 /* Status pulse for "near the limit" (amber) and live dots. */
 @keyframes ds-pulse{ 0%,100%{ box-shadow:0 0 0 0 color-mix(in oklab, currentColor 55%, transparent); } 60%{ box-shadow:0 0 0 7px transparent; } }
