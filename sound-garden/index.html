@@ -1368,16 +1368,21 @@ setInterval(() => {
   const ct = ac.currentTime; still = ct === lastCT ? still + 1 : 0; lastCT = ct; if (still >= 3) stuck = true; }, 1000);
 
 /* ================= SETTINGS a grown-up can choose in the address, never on screen =================
-   ?set=Garden|Strings|Harps|Orchestra|Lullaby|Island|Starlight|Zen|Cathedral|Campfire|Surprise   ?key=A|C|D|E|G   ?band=1  ?magic=1 */
-const params = new URLSearchParams(location.search);
-{ const s = (params.get('set') || '').toLowerCase(), pi = PRESETS.findIndex(p => p[0].toLowerCase() === s);
+   ?set=Garden|Strings|Harps|Orchestra|Lullaby|Island|Starlight|Zen|Cathedral|Campfire|Surprise   ?key=A|C|D|E|G   ?band=1  ?magic=1
+   The link itself is the way to share a setting. This device also remembers the last one chosen: opening the plain address
+   brings it back (Surprise deals a new mix each time). ?set=Aquarium gives the first-day sound again. Stored only on this device. */
+const params = new URLSearchParams(location.search), MEM = 'sound-garden-settings', chosen = ['set', 'key', 'band', 'magic'].some(k => params.has(k));
+let saved = {}; if (!chosen) try { saved = JSON.parse(localStorage.getItem(MEM)) || {}; } catch (e) {}
+const opt = k => String((chosen ? params.get(k) : saved[k]) || '');
+{ const s = opt('set').toLowerCase(), pi = PRESETS.findIndex(p => p[0].toLowerCase() === s);
   if (pi >= 0) { preset = pi; sel = PRESETS[pi][1] ? PRESETS[pi][1].slice() : surprise(); }
-  const k = (params.get('key') || '').toUpperCase(), ki = KEYS.findIndex(x => x[0] === k); if (ki >= 0) key = ki;
-  bandOn = params.get('band') === '1'; magicOn = params.get('magic') === '1'; }
+  const k = opt('key').toUpperCase(), ki = KEYS.findIndex(x => x[0] === k); if (ki >= 0) key = ki;
+  bandOn = opt('band') === '1'; magicOn = opt('magic') === '1';
+  if (chosen) try { localStorage.setItem(MEM, JSON.stringify({ set: PRESETS[preset][0], key: KEYS[key][0], band: bandOn ? '1' : '0', magic: magicOn ? '1' : '0' })); } catch (e) {} }
 if (GLR) { document.querySelector('.app').style.display = 'none'; GLR.start(); }
 else { fit(); requestAnimationFrame(draw); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => buildArt()); }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});   // offline once installed (only where sw.js is served)
-window.__sg = { play, get voices() { return voices; }, get ac() { return ac; }, lit, noteOf, freqOf, initAudio, BANDS, ksCache, LIB, get sel() { return sel; }, PRESETS, GLR, padAt, draw };
+window.__sg = { play, get voices() { return voices; }, get ac() { return ac; }, lit, noteOf, freqOf, initAudio, BANDS, ksCache, LIB, get sel() { return sel; }, get key() { return key; }, get band() { return bandOn; }, get magic() { return magicOn; }, PRESETS, GLR, padAt, draw };
 }
 </script>
 </body>
