@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sound Garden 48×48</title>
 <meta name="claude:search" content="A 48 by 48 water music board for a young child, with no buttons at all: touch anywhere and a drop of coloured ink falls into crystal-clear water over glassy keys, landing exactly on its musical note. Ripples run as a real wave equation, bouncing off the walls of a walnut tray and focusing caustic light on the keys; six inks swirl and stack but never mix. Every key wears a pixel-art future animal (visor cat, radar owl, rocket bunny, robo dino, astro octopus and more) that glows when played. Every pad is tuned to one pentatonic scale on a shared beat, so any combination sounds good. Also known as a sensory music toy, ink-in-water soundboard or tone matrix.">
 <meta name="theme-color" content="#05060f">
@@ -22,7 +22,7 @@
 :root{color-scheme:dark;--bg:#070a18;--ink:#fbf6ea;--dim:#b8b0c8;--brass:#f2c35b;--brass2:#a8741a;--wood:#6b4426}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo 2",ui-rounded,"Segoe UI",system-ui,sans-serif;
-  overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .sky{position:fixed;inset:-20%;z-index:0;pointer-events:none;filter:blur(60px);opacity:.75}
 .sky i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
 .sky i:nth-child(1){left:8%;top:6%;background:radial-gradient(circle,#3b2a8a,transparent 65%)}
@@ -73,10 +73,10 @@ canvas{display:block;touch-action:none}
 </style>
 </head>
 <body>
-<canvas id="gv" aria-label="A 48 by 48 water music board. Touch anywhere on it."></canvas>
+<canvas id="gv" role="img" aria-label="A 48 by 48 water music board. Touch anywhere on it."></canvas>
 <div class="sky"><i></i><i></i><i></i></div>
 <div class="stars" id="st1"></div><div class="stars" id="st2"></div><div class="stars" id="st3"></div><div class="floor"></div>
-<div class="app"><div class="board"><canvas id="cv" aria-label="48 by 48 music pads in a wooden toy. Touch anywhere."></canvas></div></div>
+<main class="app"><div class="board"><canvas id="cv" role="img" aria-label="48 by 48 music pads in a wooden toy. Touch anywhere."></canvas></div></main>
 <noscript><p style="position:relative;padding:20px">This soundboard needs JavaScript turned on.</p></noscript>
 <script>
 {
@@ -97,7 +97,7 @@ const BPM = 100, STEP = 60 / BPM / 4;                              // every soun
 let key = 0, vol = .65;
 const freqOf = n => KEYS[key][1] * Math.pow(2, Math.floor(n / 5)) * DEG[((n % 5) + 5) % 5];
 function noteOf(c, r) { const band = Math.floor(r / 8);
-  if (band === 5) return Math.floor((Math.max(8, Math.min(39, c)) - 8) * 10 / 32) - 5;   // bass: 55 to 196 Hz in A
+  if (band === 5) return Math.floor((Math.max(8, Math.min(39, c)) - 8) * 10 / 32) - 5;   // bass: 55 to 185 Hz in A
   return Math.floor(c * 15 / N) + (r % 8 < 4 ? 5 : 0); }                                   // top half of a band: an octave up
 
 let ac = null, bus, revIn, dlyIn, master, t0 = 0, noise = null, voices = 0, audioGen = 0, schedOn = false;
@@ -1341,8 +1341,9 @@ window.addEventListener('keydown', e => {
   let h = 2166136261; for (const ch of e.code + e.key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);   // the same key always plays the same pad
   h >>>= 0; play(h % N, (h >>> 8) % N);
 });
+// zoom stays put without a viewport lock: touch-action:none on the page, plus these blockers (iPhone ignores user-scalable=no anyway)
 for (const ev of ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick', 'selectstart']) document.addEventListener(ev, e => e.preventDefault());
-document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });   // with touch-action:none the browser may send moves it already won't act on
 /* iPhone interruptions (a call, Siri, an alarm, the lock screen, switching apps): rest quietly while away, wake on return.
    If iOS hands back a broken sound engine (closed, or its clock frozen while it claims to run), the next touch builds a fresh one. */
 let stuck = false, lastCT = -1, still = 0;
