@@ -111,14 +111,16 @@ function initAudio() {
   // master: glue compressor -> soft tape saturation -> gentle top -> limiter -> volume
   master = ac.createGain(); master.gain.value = vol;
   const glue = ac.createDynamicsCompressor(); glue.threshold.value = -18; glue.knee.value = 14; glue.ratio.value = 3; glue.attack.value = .01; glue.release.value = .3;
-  const sat = ac.createWaveShaper(); const cur = new Float32Array(2048); for (let i = 0; i < 2048; i++) { const x = i / 1023.5 - 1; cur[i] = Math.tanh(x * 1.25) / Math.tanh(1.25); } sat.curve = cur; sat.oversample = '2x';
+  // the curve spans -2..2 behind a half-gain trim: the same warmth up to full scale, and a smooth shoulder above it (a shaper clamps at its edge, which was a hard clip on big chords)
+  const trim = ac.createGain(); trim.gain.value = .5;
+  const sat = ac.createWaveShaper(); const cur = new Float32Array(4096); for (let i = 0; i < 4096; i++) { const x = (i / 2047.5 - 1) * 2; cur[i] = Math.tanh(x * 1.25) / Math.tanh(1.25); } sat.curve = cur; sat.oversample = '2x';
   const air = ac.createBiquadFilter(); air.type = 'highshelf'; air.frequency.value = 7000; air.gain.value = -3.5;
   const low = ac.createBiquadFilter(); low.type = 'highpass'; low.frequency.value = 38;
   const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .12;
   bus = ac.createGain(); bus.gain.value = .55;
-  bus.connect(glue); glue.connect(sat); sat.connect(air); air.connect(low); low.connect(lim); lim.connect(master); master.connect(ac.destination);
+  bus.connect(glue); glue.connect(trim); trim.connect(sat); sat.connect(air); air.connect(low); low.connect(lim); lim.connect(master); master.connect(ac.destination);
   // hall: stereo, pre-delay, early reflections, decay that darkens as it fades
-  const rev = ac.createConvolver(); rev.buffer = hall(sr, 3.2); revIn = ac.createGain(); revIn.gain.value = .42;
+  const rev = ac.createConvolver(), gen = audioGen; setTimeout(() => { if (gen === audioGen && ac) rev.buffer = hall(sr, 3.2); }, 0); revIn = ac.createGain(); revIn.gain.value = .42;
   const pre = ac.createDelay(.1); pre.delayTime.value = .022; const rlo = ac.createBiquadFilter(); rlo.type = 'highpass'; rlo.frequency.value = 220;
   revIn.connect(pre); pre.connect(rev); rev.connect(rlo); rlo.connect(glue);
   // echo: ping-pong at a dotted eighth, each repeat softer and darker
@@ -144,9 +146,13 @@ function ks(f, dur, damp, soft) { const id = f.toFixed(2) + ':' + dur + ':' + da
   const fade = Math.floor(sr * .05); for (let i = 0; i < fade; i++) d[n - 1 - i] *= i / fade;
   for (let i = 0; i < n; i++) d[i] /= peak || 1;
   const o = { b, rate: f * (P - .5) / sr }; ksCache.set(id, o); return o; }       // out[n] = (out[n-P] + out[n-P+1]) / 2 repeats every P - 0.5 samples: rate makes the note exact
-function warm() {   // render the plucked strings of the instruments now on the board, so the first touch is instant
-  for (let b = 0; b < 5; b++) { const L = LIB[sel[b]]; if (L.ks) for (let n = 0; n < 20; n++) ks(freqOf(n) * L.mult, ...L.ks); }
-  for (let n = -6; n < 5; n++) ks(freqOf(n), 1.6, .992, .7); }
+function warm() {   // render the plucked strings of the instruments now on the board, a few at a time between frames, so the first touch never waits for all of them
+  const jobs = [], g = audioGen;
+  for (let b = 0; b < 5; b++) { const L = LIB[sel[b]]; if (L.ks) for (let n = 0; n < 20; n++) jobs.push([freqOf(n) * L.mult, ...L.ks]); }
+  for (let n = -6; n < 5; n++) jobs.push([freqOf(n), 1.6, .992, .7]);
+  (function slice() { if (!ac || g !== audioGen) return; const end = performance.now() + 6;   // a note touched before its turn still renders on the spot, as before
+    while (jobs.length && performance.now() < end) ks(...jobs.shift());
+    if (jobs.length) setTimeout(slice, 0); })(); }
 
 function out(pan, rev, dly) { const g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null, s = p || g;
   if (p) { p.pan.value = pan; g.connect(p); } s.connect(bus);
