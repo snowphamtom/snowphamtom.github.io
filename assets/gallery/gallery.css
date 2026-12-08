@@ -122,7 +122,7 @@ a{ color:inherit; }
   .bar{ padding-inline:16px; }
   .bar nav{ gap:14px; letter-spacing:.1em; }
   .mark{ letter-spacing:.12em; }
-  .hero::after{ background:linear-gradient(to top, var(--art-bg) 0%, rgb(0 0 0 / .82) 38%, rgb(0 0 0 / .25) 70%, transparent 100%); }
+  .hero::after{ background:linear-gradient(to top, var(--art-bg) 0%, rgb(0 0 0 / .78) 30%, rgb(0 0 0 / .35) 52%, transparent 72%); }
   .hero h1{ font-size:clamp(3rem, 15vw, 4.4rem); }
 }
 .hero-copy{ text-shadow:0 2px 28px rgb(0 0 0 / .7); }
