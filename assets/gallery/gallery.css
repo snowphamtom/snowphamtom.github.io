@@ -139,3 +139,4 @@ a{ color:inherit; }
 .detail-stage{ min-height:0; }
 .bar nav a{ white-space:nowrap; }
 @media (max-width:759px){ .detail-stage{ padding-top:calc(64px + env(safe-area-inset-top)); } .detail-stage .media{ max-width:100%; } }
+@media (max-width:359px){ .bar{ padding-inline:12px; gap:10px; } .mark{ font-size:.625rem; letter-spacing:.06em; } .bar nav{ gap:9px; font-size:.625rem; letter-spacing:.04em; } }
