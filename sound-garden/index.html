@@ -713,7 +713,7 @@ void main(){
   col += (hash(css + fract(uT)*91.) - .5)*.012;
   o = vec4(col, 1.); }`);
   // simulation passes, all in board space (u across, v toward you)
-  const ADV = FS(`uniform sampler2D uVel, uSrc; uniform float dt, uDiss; void main(){ o = uDiss*texture(uSrc, vUv - dt*texture(uVel, vUv).xy); }`);
+  const ADV = FS(`uniform sampler2D uVel, uSrc; uniform float dt, uDiss; void main(){ o = max(uDiss*texture(uSrc, vUv - dt*texture(uVel, vUv).xy) - (uDiss < .9999 && uDiss > .9 ? dt*.004 : 0.), 0.); }`);
   const CURL = FS(`uniform sampler2D uVel; uniform vec2 uTx;
 void main(){ float L = texture(uVel, vUv - vec2(uTx.x, 0.)).y, R = texture(uVel, vUv + vec2(uTx.x, 0.)).y, B = texture(uVel, vUv - vec2(0., uTx.y)).x, T = texture(uVel, vUv + vec2(0., uTx.y)).x;
   o = vec4(.5*(R - L - T + B), 0., 0., 1.); }`);
@@ -1249,7 +1249,7 @@ void main(){ o = texture(uSrc, vUv)*.227 + (texture(uSrc, vUv + uDir*1.385) + te
     for (let i = 0; i < 14; i++) { use(P.jac, { uP: T(prs.r), uDiv: T(div), uTx: tv }); blit(prs.w); prs.swap(); }
     use(P.grad, { uP: T(prs.r), uVel: T(vel.r), uTx: tv }); blit(vel.w); vel.swap();
     use(P.adv, { uVel: T(vel.r), uSrc: T(vel.r), dt, uDiss: Math.exp(-dt * .9) }); blit(vel.w); vel.swap();
-    for (const d of [dyeA, dyeB]) { use(P.adv, { uVel: T(vel.r), uSrc: T(d.r), dt, uDiss: Math.exp(-dt * .026) }); blit(d.w); d.swap(); } }   // ink lingers for about half a minute
+    for (const d of [dyeA, dyeB]) { use(P.adv, { uVel: T(vel.r), uSrc: T(d.r), dt, uDiss: Math.exp(-dt * .22) }); blit(d.w); d.swap(); } }   // ink soaks into the board in a few seconds, so the tiny detail shows through
   let last = performance.now() / 1000, frames = 0, slow = 0, ema = 16, running = false;
   function render(tNow) {
     const tS = tNow / 1000, dt = Math.min(.033, Math.max(.001, tS - last)); last = tS; now = tS;
