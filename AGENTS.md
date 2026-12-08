@@ -57,7 +57,8 @@ Build new and polished pages on the shared system instead of new one-off CSS:
 - `motion.css`: cross-document view transitions, scroll-driven reveals (`data-reveal`, `data-grow`) behind `@supports`, all off under `prefers-reduced-motion`.
 - `components.css`: buttons, `.ds-card` (container queries), `.ds-linkgrid` (`:has()`), status chips, the "measure it yourself" reveal.
 - `app.css`: the `/app/` layer. The refresher injects the links between `<!--LS-AUTO-DS-->` markers. Change it in the refresher, not by hand.
-- `hero-gate.js`: the home hero's live lattice (WebGPU, then WebGL2, then nothing). Lazy, paused offscreen, off for reduced motion and Save-Data.
+- `hero-gate.js`: the old home hero's live lattice on `/gate/` (WebGPU, then WebGL2, then nothing). Lazy, paused offscreen, off for reduced motion and Save-Data, never on a software (CPU) renderer, and it retires itself if the device cannot hold the frame rate.
+- `viewer.css` + `viewer.js`: full-screen viewer for a set of stills. Mark each trigger `<a href="<image file>" data-viewer>` around a `<picture>`; native `<dialog>`, arrow keys, swipe, Esc, focus returns to the trigger. Without JavaScript the link just opens the image.
 
 Meaning colors never stand alone. Use `<span class="st" data-st="held|broke|near">WORD</span>`: green circle-check = held, red square-cross = broke, amber triangle with a pulse = near the limit. Put raw arithmetic in `<details class="measure"><summary>Measure it yourself</summary><div class="measure-body">…</div></details>`.
 
