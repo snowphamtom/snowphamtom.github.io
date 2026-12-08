@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
+<link rel="alternate" type="application/json" href="/app/live.json" title="THE LIVING SITE — machine-readable live read">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>THE LIVING SITE — APP EDITION (sequesteredyeti.art/app/)</title>
 <style>
 body { background:#ffffff; color:#10151d; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -30,7 +31,19 @@ td.mono, .mono { font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace
  cursor:pointer; }
 a { color:#2456a6; }
 .foot { color:#4a5568; font-size: 12.5px; margin-top: 26px; border-top: 1px solid #d9dee6; padding-top: 10px; }
-</style></head><body><div class="wrap">
+</style>
+<!--LS-AUTO-DS-->
+<meta name="theme-color" content="#020b0a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ds/tokens.css">
+<link rel="stylesheet" href="/assets/ds/type.css">
+<link rel="stylesheet" href="/assets/ds/motion.css">
+<link rel="stylesheet" href="/assets/ds/components.css">
+<link rel="stylesheet" href="/assets/ds/app.css">
+<link rel="stylesheet" href="/assets/ds/bar.css">
+<!--/LS-AUTO-DS--></head><body><!--LS-AUTO-BAR--><div class="ds-bar"><a class="ds-mark" href="/" data-vt="site-title">Sequestered Yeti</a><nav aria-label="Primary" data-vt="site-nav"><a href="/#systems">Systems</a><a href="/#play">Play</a><a href="/gate/">The Gate</a></nav></div><!--/LS-AUTO-BAR--><div class="wrap" role="main" id="main">
 <div class="kick">MONSTERS INK LLC · PRIVATE — BEHIND THE PASS</div>
 <h1>THE LIVING SITE — APP EDITION</h1>
 <div class="sub">The organism's body, running live on the site itself · RECORDED
@@ -85,7 +98,7 @@ and its read time; a source that has not reported reads PENDING, never zero-fill
 <p class="src">Countdowns computed at generation (Dec 08, 2026 12:42 CT) from the house record.</p></section>
 
 <section><h2>THE MIRROR — PLACE A WORD BEFORE IT</h2>
-<div class="mouth"><input id="seedA" type="text" value="This is Yeti the conductor" autocomplete="off">
+<div class="mouth"><input id="seedA" type="text" aria-label="A word to place before the mirror" value="This is Yeti the conductor" autocomplete="off">
 <button id="reflectBtn">REFLECT</button></div>
 <input id="seedB" type="hidden" value="Taylor Heller 932d703ae63dbe9c2d304a19da8edc9836f172fddfd7d0dd2f7a8b7b96c20dd3">
 <p><canvas id="cv" width="960" height="320" style="width:100%;max-width:720px;background:rgba(6,14,26,.82);border:1px solid #26466e"></canvas></p>

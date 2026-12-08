@@ -27,6 +27,7 @@ Top level: `index.html` is the home page: the studio gallery (finished outcomes 
 
 **Generated pages. Do not hand-edit the generated parts.**
 - `app/index.html`, `organism/index.html`, `djinn/index.html` and `record/index.html` are written by Taylor's PC generator. While the PC is offline, a box-side refresher does the GitHub-side part: `/workspace/living_site_update/refresh_living_site.py` (shared box). It changes only the live-read parts: the RECORDED stamp, countdowns, the certificate re-check note and PENDING markers. Those parts sit between `<!--LS-AUTO-...-->` markers in `app/` and `organism/`.
+- `/app/` loses its presentation layer (design-system links, the bar, the `main` landmark) whenever Taylor's PC template rewrites it. If `app/index.html` has no `LS-AUTO-BAR` marker, run `python3 .github/scripts/app_design_keeper.py .` from the repo root and push. Presentation only and idempotent: it never changes text, stamps or figures. Its code matches the refresher's `apply_design()`.
 - The refresher also rewrites `llms.txt`, `robots.txt` and `app/live.json`. If you edit `llms.txt` or `robots.txt` by hand, make the same edit in the refresher, or the next refresh will undo it.
 - `vault/index.html`, `index/index.html` and `corpus/index.html` are mirrors that the generator also refreshes (commit messages say "refresh" or "mirror"). Check `git log -- <path>` before editing them.
 - `djinn/corpus/*` and `djinn/seed/*` are compressed data the `/djinn/` page decodes and hash-checks against its embedded index. Do not edit them by hand.
