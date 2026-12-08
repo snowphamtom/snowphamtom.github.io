@@ -23,7 +23,7 @@ The guard workflow (`.github/workflows/site-guard.yml`) checks fences 1, 2, 5 an
 
 ## 2. Site map
 
-Top level: `index.html` is the home page (The Ground Gate). Each folder is a chamber with its own `index.html`. The machine-readable chamber list is `llms.txt`; the live read is `app/live.json`.
+Top level: `index.html` is the home page: the studio gallery (finished outcomes only). The former home page, The Ground Gate, now lives at `gate/index.html` (`/gate/`). Each folder is a chamber with its own `index.html`. The machine-readable chamber list is `llms.txt`; the live read is `app/live.json`.
 
 **Generated pages. Do not hand-edit the generated parts.**
 - `app/index.html`, `organism/index.html`, `djinn/index.html` and `record/index.html` are written by Taylor's PC generator. While the PC is offline, a box-side refresher does the GitHub-side part: `/workspace/living_site_update/refresh_living_site.py` (shared box). It changes only the live-read parts: the RECORDED stamp, countdowns, the certificate re-check note and PENDING markers. Those parts sit between `<!--LS-AUTO-...-->` markers in `app/` and `organism/`.
@@ -31,7 +31,7 @@ Top level: `index.html` is the home page (The Ground Gate). Each folder is a cha
 - `vault/index.html`, `index/index.html` and `corpus/index.html` are mirrors that the generator also refreshes (commit messages say "refresh" or "mirror"). Check `git log -- <path>` before editing them.
 - `djinn/corpus/*` and `djinn/seed/*` are compressed data the `/djinn/` page decodes and hash-checks against its embedded index. Do not edit them by hand.
 
-**Hand-edited pages.** Everything else: the home page, the boards, and the static chambers such as `stage/`, `value/`, `fidelity/`, `forge/` and `seraphim-desk/`. Polish these freely, inside the fences.
+**Hand-edited pages.** Everything else: the Ground Gate (`/gate/`), the boards, and the static chambers such as `stage/`, `value/`, `fidelity/`, `forge/` and `seraphim-desk/`. Polish these freely, inside the fences.
 
 ## 3. How to make a change
 
@@ -62,3 +62,13 @@ Build new and polished pages on the shared system instead of new one-off CSS:
 Meaning colors never stand alone. Use `<span class="st" data-st="held|broke|near">WORD</span>`: green circle-check = held, red square-cross = broke, amber triangle with a pulse = near the limit. Put raw arithmetic in `<details class="measure"><summary>Measure it yourself</summary><div class="measure-body">…</div></details>`.
 
 Budgets on mobile Lighthouse: performance and accessibility at least 90, LCP under 2.5 s, CLS under 0.1, no console errors. Images go in `/assets/img/` as AVIF/WebP with width and height set, never as base64 inside the HTML. The polish log lives in the private reflection repo.
+
+## 6. The gallery (home page and `/work/`)
+
+The home page and `work/<slug>/` are generated from one list in Overwatch's box script `/workspace/site_gallery/build_src/build_gallery.py` (styles `assets/gallery/gallery.css`, loops `assets/gallery/gallery.js`, images and videos in `assets/gallery/`). If you cannot run that script, edit the generated HTML by hand and keep the same structure.
+- **Outcomes only.** Show the finished piece. No editor screens, sliders, control panels, code, "built with" lines, process or behind-the-scenes material.
+- **Two groups, one studio.** Systems (precise, credible, for serious reviewers) and Play (worlds, characters, playable pieces). A title and at most one short line per piece. No hype, no numbers, no claims.
+- **Screen every addition** (captions, alt text, filenames and any text visible inside the image) against the honey list in section 1. Leave out any visual that shows equations, matrices, technical figures or diagram labels. If in doubt, leave it out.
+- No Meta AI-made pieces, nothing from unsubmitted proposals, no images of family.
+- `sound-garden/` is Taylor's piece: link to it or frame it, never edit it.
+- Budgets as in section 5. Videos are poster-first, load only near the viewport, never under reduced motion or Save-Data, and always have a pause control.
