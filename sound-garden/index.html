@@ -100,7 +100,7 @@ function noteOf(c, r) { const band = Math.floor(r / 8);
   if (band === 5) return Math.floor((Math.max(8, Math.min(39, c)) - 8) * 10 / 32) - 5;   // bass: 55 to 196 Hz in A
   return Math.floor(c * 15 / N) + (r % 8 < 4 ? 5 : 0); }                                   // top half of a band: an octave up
 
-let ac = null, bus, revIn, dlyIn, master, t0 = 0, noise = null, voices = 0;
+let ac = null, bus, revIn, dlyIn, master, t0 = 0, noise = null, voices = 0, audioGen = 0, schedOn = false;
 const ksCache = new Map();
 function initAudio() {
   const AC = window.AudioContext || window.webkitAudioContext;
@@ -128,7 +128,7 @@ function initAudio() {
   dlyIn.connect(dL); dL.connect(lpL); lpL.connect(fL); fL.connect(dR); dR.connect(lpR); lpR.connect(fR); fR.connect(dL);
   lpL.connect(mg, 0, 0); lpR.connect(mg, 0, 1); mg.connect(dOut); dOut.gain.value = .55; dOut.connect(glue); dOut.connect(revIn);
   noise = ac.createBuffer(1, sr, sr); const nd = noise.getChannelData(0); for (let i = 0; i < sr; i++) nd[i] = Math.random() * 2 - 1;
-  t0 = ac.currentTime; warm(); schedLoop(); return true;
+  t0 = ac.currentTime; warm(); if (!schedOn) { schedOn = true; schedLoop(); } return true;
 }
 function hall(sr, sec) { const n = Math.floor(sr * sec), b = ac.createBuffer(2, n, sr);
   for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0;
@@ -136,14 +136,14 @@ function hall(sr, sec) { const n = Math.floor(sr * sec), b = ac.createBuffer(2, 
       lp = lp * k + (Math.random() * 2 - 1) * (1 - k); d[i] = lp * Math.pow(1 - t, 2.6) * (1.6 + t); }
     for (const [ms, g] of [[11, .5], [19, .38], [27, .3], [37, .22], [53, .16]]) { const j = Math.floor(sr * (ms + ch * 3.1) / 1000); d[j] += g * (ch ? -1 : 1); } }
   return b; }
-/* Karplus-Strong plucked string, rendered once per pitch and kept: a real string's tone and decay */
+/* Karplus-Strong plucked string, rendered once per note and kept: a real string's tone and decay */
 function ks(f, dur, damp, soft) { const id = f.toFixed(2) + ':' + dur + ':' + damp + ':' + soft; if (ksCache.has(id)) return ksCache.get(id);
   const sr = ac.sampleRate, n = Math.floor(sr * dur), P = Math.max(2, Math.round(sr / f + .5)), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), line = new Float32Array(P);
   let lp = 0; for (let i = 0; i < P; i++) { lp = lp * soft + (Math.random() * 2 - 1) * (1 - soft); line[i] = lp; }
   let idx = 0, peak = 0; for (let i = 0; i < n; i++) { const j = idx + 1 === P ? 0 : idx + 1; d[i] = line[idx]; line[idx] = damp * .5 * (line[idx] + line[j]); idx = j; if (Math.abs(d[i]) > peak) peak = Math.abs(d[i]); }
   const fade = Math.floor(sr * .05); for (let i = 0; i < fade; i++) d[n - 1 - i] *= i / fade;
   for (let i = 0; i < n; i++) d[i] /= peak || 1;
-  const o = { b, rate: f * (P - .5) / sr }; ksCache.set(id, o); return o; }       // out[n] = (out[n-P] + out[n-P+1]) / 2 repeats every P - 0.5 samples: rate makes the pitch exact
+  const o = { b, rate: f * (P - .5) / sr }; ksCache.set(id, o); return o; }       // out[n] = (out[n-P] + out[n-P+1]) / 2 repeats every P - 0.5 samples: rate makes the note exact
 function warm() {   // render the plucked strings of the instruments now on the board, so the first touch is instant
   for (let b = 0; b < 5; b++) { const L = LIB[sel[b]]; if (L.ks) for (let n = 0; n < 20; n++) ks(freqOf(n) * L.mult, ...L.ks); }
   for (let n = -6; n < 5; n++) ks(freqOf(n), 1.6, .992, .7); }
@@ -158,7 +158,7 @@ function tone(type, f, t, end, dest, gain = 1) { const o = ac.createOscillator()
 function decay(dest, t, a, peak, d) { const g = ac.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(dest); return g; }
 function noiseHit(dest, t, type, fq, q, peak, d) { const s = ac.createBufferSource(); s.buffer = noise; s.playbackRate.value = .9 + Math.random() * .2;
   const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = fq; f.Q.value = q; s.connect(f); f.connect(decay(dest, t, .002, peak, d)); s.start(t, Math.random() * .5); s.stop(t + d + .05); return s; }
-function track(src) { voices++; src.onended = () => voices--; }
+function track(src) { const g = audioGen; voices++; src.onended = () => { if (g === audioGen) voices--; }; }   // a rebuilt sound engine starts its own count
 
 const INST = [
   (t, f, v, p) => { const o = out(p, .55, .22), end = t + 2.9;                                  // glass bells: harmonic partials, each with its own decay
@@ -216,7 +216,7 @@ function musicBox(t, f, v, p) { const o = out(p, .5, .22);                      
 function vibes(t, f, v, p) { const o = out(p, .55, .2), g = decay(o, t, .004, v * .42, 3.2), trem = ac.createGain(); trem.gain.value = .75; trem.connect(g);   // vibraphone: soft mallet, slow shimmer
   const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.5; lg.gain.value = .25; l.connect(lg); lg.connect(trem.gain); l.start(t); l.stop(t + 3.3);
   track(tone('sine', f, t, t + 3.3, trem)); tone('sine', f * 4, t, t + .6, decay(o, t, .002, v * .06, .5)); noiseHit(o, t, 'bandpass', Math.min(f * 3, 8000), 3, v * .03, .02); }
-function steelPan(t, f, v, p) { const o = out(p, .4, .16);                                         // steel pan: fundamental, octave and twelfth, a little pitch dip
+function steelPan(t, f, v, p) { const o = out(p, .4, .16);                                         // steel pan: fundamental, octave and twelfth, a little dip in tone
   const a = tone('sine', f, t, t + 1.3, decay(o, t, .003, v * .4, 1.2)); a.frequency.setValueAtTime(f * .985, t); a.frequency.exponentialRampToValueAtTime(f, t + .03); track(a);
   tone('sine', f * 2, t, t + .8, decay(o, t, .003, v * .22, .7)); tone('sine', f * 3, t, t + .4, decay(o, t, .002, v * .11, .35));
   tone('triangle', Math.min(f * 4.02, 15000), t, t + .15, decay(o, t, .001, v * .05, .12)); noiseHit(o, t, 'bandpass', Math.min(f * 2, 6000), 2, v * .05, .02); }
@@ -265,7 +265,7 @@ function voice(band, t, c, r, vel) {                                            
   const L = LIB[sel[band]]; L.fn(t, freqOf(noteOf(c, r)) * L.mult, vel, (c / (N - 1)) * 1.3 - .65, c, r % 8); }
 
 const pending = new Map();
-function play(c, r, vel = .85) {
+function play(c, r, vel = .85, again = false) {
   let delay = .11;                                              // every touch is always seen, even when its note merges with another
   if (ac && ac.state === 'running') {
     const k = Math.ceil((ac.currentTime + .02 - t0) / STEP), t = t0 + k * STEP; delay = t - ac.currentTime;
@@ -273,7 +273,9 @@ function play(c, r, vel = .85) {
     const band = Math.floor(r / 8), id = band * 100 + noteOf(c, r) + (band === 5 ? (c < 8 ? 50 : c >= 40 ? 70 : 0) + (r % 8 < 4 ? 0 : 1000) : 0);
     if (!(s.has(id) || s.size >= 7 || voices > 46)) {          // the same note twice on one beat merges; a ceiling keeps mashing musical
       s.add(id); try { voice(band, t, c, r, vel * (.92 + Math.random() * .12)); } catch (e) {} } }
-  light(c, r, delay, vel);                                      // the drop falls for exactly as long as the note waits for the beat
+  else if (ac && !again && ac.state !== 'closed') {             // sound still waking (first tap, back from the lock screen or a call): this note plays the moment it wakes
+    const tp = performance.now(); ac.resume().then(() => { if (ac && ac.state === 'running' && performance.now() - tp < 700) play(c, r, vel, true); }).catch(() => {}); }
+  if (!again) light(c, r, delay, vel);                                      // the drop falls for exactly as long as the note waits for the beat
 }
 
 function sing(sp, x, big) { if (!ac || ac.state !== 'running' || voices > 40) return;
@@ -1325,7 +1327,7 @@ function hit(e) { const p = padAt(e), last = held.get(e.pointerId); if (!p) { he
   const pr = e.pressure && e.pressure !== .5 ? .6 + e.pressure * .4 : .85; play(p[0], p[1], pr); }
 // sound can only start from a touch; every touch tries, so the first tap always wakes it (and the iPhone's silent switch is ignored)
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-function unlock() { initAudio(); if (ac && ac.state !== 'running') ac.resume().catch(() => {}); }
+function unlock() { if (ac && (ac.state === 'closed' || stuck)) rebuildAudio(); initAudio(); if (ac && ac.state !== 'running') ac.resume().catch(() => {}); }
 let fsTried = false;
 function goFull() { if (fsTried) return; fsTried = true; const d = document.documentElement;
   try { const f = d.requestFullscreen || d.webkitRequestFullscreen; if (f && !document.fullscreenElement) { const p = f.call(d); if (p && p.catch) p.catch(() => {}); } } catch (e) {} }
@@ -1341,7 +1343,22 @@ window.addEventListener('keydown', e => {
 });
 for (const ev of ['contextmenu', 'gesturestart', 'gesturechange', 'dblclick', 'selectstart']) document.addEventListener(ev, e => e.preventDefault());
 document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ac) ac.resume().catch(() => {}); });
+/* iPhone interruptions (a call, Siri, an alarm, the lock screen, switching apps): rest quietly while away, wake on return.
+   If iOS hands back a broken sound engine (closed, or its clock frozen while it claims to run), the next touch builds a fresh one. */
+let stuck = false, lastCT = -1, still = 0;
+function rebuildAudio() { const old = ac; ac = null; audioGen++; voices = 0; lastK = -1; stuck = false; still = 0; lastCT = -1; pending.clear(); ksCache.clear();
+  try { if (old && old.state !== 'closed') old.close().catch(() => {}); } catch (e) {} }
+function wake() { if (!ac || document.hidden) return; if (ac.state === 'closed') { stuck = true; return; } if (ac.state !== 'running') ac.resume().catch(() => {}); }
+document.addEventListener('visibilitychange', () => { if (!ac) return; still = 0; lastCT = -1;
+  if (document.hidden) { if (ac.state === 'running') ac.suspend().catch(() => {}); } else wake(); });
+window.addEventListener('pageshow', () => setTimeout(wake, 50));
+window.addEventListener('focus', () => setTimeout(wake, 50));
+let watched = null;
+setInterval(() => {
+  if (!ac || document.hidden) return;
+  if (watched !== ac) { watched = ac; ac.addEventListener('statechange', () => { if (watched === ac && !document.hidden && ac.state !== 'running') setTimeout(wake, 250); }); }
+  if (ac.state !== 'running') { still = 0; lastCT = -1; return; }
+  const ct = ac.currentTime; still = ct === lastCT ? still + 1 : 0; lastCT = ct; if (still >= 3) stuck = true; }, 1000);
 
 /* ================= SETTINGS a grown-up can choose in the address, never on screen =================
    ?set=Garden|Strings|Harps|Orchestra|Lullaby|Island|Starlight|Zen|Cathedral|Campfire|Surprise   ?key=A|C|D|E|G   ?band=1  ?magic=1 */
