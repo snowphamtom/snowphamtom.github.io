@@ -1,7 +1,8 @@
 /* Monsters Ink: live hero "the gate lattice".
    A hex lattice of checkpoints with a gate beam sweeping up through it; points the beam has passed hold green.
    WebGPU first, WebGL fallback, nothing at all if neither (the photo stays). Lazy: started after load + idle.
-   Paused when offscreen or the tab is hidden. Never runs under prefers-reduced-motion or Save-Data. */
+   Paused when offscreen or the tab is hidden. Never runs under prefers-reduced-motion or Save-Data,
+   never on a software (CPU) renderer, and retires itself if the device cannot hold the frame rate. */
 (() => {
   const canvas = document.querySelector('canvas[data-hero-gate]');
   if (!canvas) return;
@@ -87,8 +88,12 @@ fn hexv(p: vec2f) -> vec2f { let r=vec2f(1.,1.7320508); let h=r*.5; let a=fmod(p
     };
   }
   function initWebGL(){
-    const gl = canvas.getContext('webgl2', { premultipliedAlpha:true, alpha:true, antialias:false, powerPreference:'low-power' });
+    const gl = canvas.getContext('webgl2', { premultipliedAlpha:true, alpha:true, antialias:false, powerPreference:'low-power', failIfMajorPerformanceCaveat:true });
     if (!gl) return null;
+    // No GPU (SwiftShader, llvmpipe, Microsoft Basic Render): the shader would run on the CPU and cost seconds of main thread. Keep the photo.
+    const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(gl.getParameter(dbg ? dbg.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer)) { const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext(); return null; }
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; };
     const vs = sh(gl.VERTEX_SHADER, VERT_GLSL), fs = sh(gl.FRAGMENT_SHADER, FRAG_GLSL); if (!vs || !fs) return null;
     const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.linkProgram(pr);
@@ -101,12 +106,19 @@ fn hexv(p: vec2f) -> vec2f { let r=vec2f(1.,1.7320508); let h=r*.5; let a=fmod(p
     return (t) => { gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(uRes, canvas.width, canvas.height); gl.uniform1f(uTime, t); gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   }
 
+  // Frame-cost watchdog: if the device cannot hold the sweep (most of the first 24 drawn frames arrive late), stop for good and keep the photo.
+  let drawn = 0, late = 0, prev = 0;
+  function retire(){ running = false; if (raf) cancelAnimationFrame(raf), raf = 0; canvas.classList.remove('is-live'); canvas.dataset.engine = 'retired'; setTimeout(() => canvas.remove(), 700); }
   function frame(now){
     raf = 0; if (!running) return;
-    if (now - last > 1000/30){ last = now; size(); draw((now - t0)/1000); }   // 30 fps is plenty for a slow sweep
+    if (now - last > 1000/30){
+      if (prev && drawn < 24){ if (now - prev > 70) late++; if (late >= 12) return retire(); }
+      last = now; size(); const c0 = performance.now(); draw((now - t0)/1000); if (performance.now() - c0 > 50) late++;
+      drawn++; prev = performance.now();
+    }
     raf = requestAnimationFrame(frame);
   }
-  function update(){ const want = visible && !document.hidden && !mq.matches; if (want && !running){ running = true; raf = requestAnimationFrame(frame); } else if (!want && running){ running = false; if (raf) cancelAnimationFrame(raf), raf = 0; } }
+  function update(){ const want = visible && !document.hidden && !mq.matches; if (want && !running){ running = true; prev = 0; raf = requestAnimationFrame(frame); } else if (!want && running){ running = false; if (raf) cancelAnimationFrame(raf), raf = 0; } }
 
   async function start(){
     const force = new URLSearchParams(location.search).get('hero-engine');
