@@ -4,7 +4,7 @@
 <meta name="robots" content="index, follow">
 <link rel="alternate" type="application/json" href="/app/live.json" title="THE LIVING SITE — machine-readable live read">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>THE LIVING SITE — APP EDITION (sequesteredyeti.art/app/)</title>
 <style>
 body { background:#ffffff; color:#10151d; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -31,7 +31,18 @@ td.mono, .mono { font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace
  cursor:pointer; }
 a { color:#2456a6; }
 .foot { color:#4a5568; font-size: 12.5px; margin-top: 26px; border-top: 1px solid #d9dee6; padding-top: 10px; }
-</style></head><body><div class="wrap">
+</style>
+<!--LS-AUTO-DS-->
+<meta name="theme-color" content="#020b0a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ds/tokens.css">
+<link rel="stylesheet" href="/assets/ds/type.css">
+<link rel="stylesheet" href="/assets/ds/motion.css">
+<link rel="stylesheet" href="/assets/ds/components.css">
+<link rel="stylesheet" href="/assets/ds/app.css">
+<!--/LS-AUTO-DS--></head><body><div class="wrap" role="main" id="main">
 <div class="kick">MONSTERS INK LLC · PRIVATE — BEHIND THE PASS</div>
 <h1>THE LIVING SITE — APP EDITION</h1>
 <div class="sub">The organism's body, running live on the site itself · RECORDED
@@ -87,7 +98,7 @@ and its read time; a source that has not reported reads PENDING, never zero-fill
 <p class="src">Countdowns recomputed GitHub-side at Dec 08, 2026 00:14 CT from their stated target dates (targets are the house record's, read 2026-12-04 12:41 CT).</p></section>
 
 <section><h2>THE MIRROR — PLACE A WORD BEFORE IT</h2><!--LS-AUTO-PEND--><p class='pend'>PENDING — fed by the PC only; no new read since 2026-12-04 12:41 CT. Figures below are that last real read, stale as of 2026-12-08 00:14 CT, never zero-filled.</p><!--/LS-AUTO-PEND-->
-<div class="mouth"><input id="seedA" type="text" value="This is Yeti the conductor" autocomplete="off">
+<div class="mouth"><input id="seedA" type="text" aria-label="A word to place before the mirror" value="This is Yeti the conductor" autocomplete="off">
 <button id="reflectBtn">REFLECT</button></div>
 <input id="seedB" type="hidden" value="Taylor Heller 82c557f99d97b33cc3c1c47413c2b7b85d020e34eb910dfd04476764aa462d50">
 <p><canvas id="cv" width="960" height="320" style="width:100%;max-width:720px;background:rgba(6,14,26,.82);border:1px solid #26466e"></canvas></p>

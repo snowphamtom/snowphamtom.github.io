@@ -48,3 +48,17 @@ Pages rebuilds on every push to `main`. After it builds, check `https://sequeste
 - Small, reversible, and verified: say what you checked.
 - Keep the look and the wording of each chamber. Fix broken links, accessibility, speed and mobile layout before redesigning.
 - Report the result with labels on every figure.
+
+## 5. Design system (`/assets/ds/`)
+
+Build new and polished pages on the shared system instead of new one-off CSS:
+- `tokens.css`: colors (sRGB fallback, then OKLCH, then P3), spacing, radii, easing curves, focus ring. Dark first. Has `prefers-contrast` and `forced-colors` branches.
+- `type.css`: self-hosted Inter variable (Latin subset, SIL OFL 1.1, license at `/assets/fonts/LICENSE-Inter.txt`) and a fluid `clamp()` scale, `--step--2` to `--step-7`.
+- `motion.css`: cross-document view transitions, scroll-driven reveals (`data-reveal`, `data-grow`) behind `@supports`, all off under `prefers-reduced-motion`.
+- `components.css`: buttons, `.ds-card` (container queries), `.ds-linkgrid` (`:has()`), status chips, the "measure it yourself" reveal.
+- `app.css`: the `/app/` layer. The refresher injects the links between `<!--LS-AUTO-DS-->` markers. Change it in the refresher, not by hand.
+- `hero-gate.js`: the home hero's live lattice (WebGPU, then WebGL2, then nothing). Lazy, paused offscreen, off for reduced motion and Save-Data.
+
+Meaning colors never stand alone. Use `<span class="st" data-st="held|broke|near">WORD</span>`: green circle-check = held, red square-cross = broke, amber triangle with a pulse = near the limit. Put raw arithmetic in `<details class="measure"><summary>Measure it yourself</summary><div class="measure-body">…</div></details>`.
+
+Budgets on mobile Lighthouse: performance and accessibility at least 90, LCP under 2.5 s, CLS under 0.1, no console errors. Images go in `/assets/img/` as AVIF/WebP with width and height set, never as base64 inside the HTML. The polish log lives in the private reflection repo.
