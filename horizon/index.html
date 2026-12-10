@@ -6,7 +6,7 @@
 <!-- Unlisted working copy of Cube 48 Horizon, copied from Taylor's PC. Edit the source there, not here. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cube 48 · Horizon</title>
-<meta name="claude:search" content="A time-lapse of one whole day seen from a single fixed point, in one of nine places: lying among the mossy roots of an ancient cherry tree in full bloom, looking up through its crown at the sun, a hall of black marble and gold columns opening onto glowing clouds, a limestone grotto with sunlight falling through its roof into a turquoise pool, a temple carved into a white marble cliff above clear water, a storm at sea at night with lightning lighting the clouds, a city at dusk seen from above with its lit streets running to the mountains, a waterfall in a ravine shown in infrared colours, or beside a still lake under a fully grown cherry tree in bloom (a branching trunk with real bark, tens of thousands of five-petal flowers, petals falling and reflected in the water), or in the middle of the ocean: the viewer never moves, the sun rises, crosses the sky and sets, clouds drift, the stars turn around the pole at night. The sky is calculated from how sunlight scatters through the air, and calibrated so that at sunset it matches a measured sunset photograph. Sit and face the horizon as a panorama, or lie on your back and watch the whole sky dome.">
+<meta name="claude:search" content="From the jade balcony of One world: a spherical starship a kilometre across that crashed into the sea a thousand years ago, its side torn open to show its bone-pale frame, decks and geodesic core, and in front of it a Japanese-style port for sea and sky ships with a pagoda tower, tiled halls, landing stages and a gate in the water. A time-lapse of one whole day seen from a single fixed point, in one of nine places: lying among the mossy roots of an ancient cherry tree in full bloom, looking up through its crown at the sun, a hall of black marble and gold columns opening onto glowing clouds, a limestone grotto with sunlight falling through its roof into a turquoise pool, a temple carved into a white marble cliff above clear water, a storm at sea at night with lightning lighting the clouds, a city at dusk seen from above with its lit streets running to the mountains, a waterfall in a ravine shown in infrared colours, or beside a still lake under a fully grown cherry tree in bloom (a branching trunk with real bark, tens of thousands of five-petal flowers, petals falling and reflected in the water), or in the middle of the ocean: the viewer never moves, the sun rises, crosses the sky and sets, clouds drift, the stars turn around the pole at night. The sky is calculated from how sunlight scatters through the air, and calibrated so that at sunset it matches a measured sunset photograph. Sit and face the horizon as a panorama, or lie on your back and watch the whole sky dome.">
 <style>
 /* VOICE: still, exact, unhurried
    IDEA: you never move; the day moves round you
@@ -27,6 +27,10 @@ canvas:active{cursor:grabbing}
 .bar button{font:inherit;font-size:14px;color:var(--ink);background:var(--glass);border:1px solid #ffffff30;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:40px;backdrop-filter:blur(10px)}
 .bar button[aria-pressed="true"].opt{background:#f4efe8;color:#10141c}
 .seg{display:flex;gap:4px;flex-wrap:wrap}
+.vo{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));font:inherit;font-size:14px;color:var(--ink);background:var(--glass);border:1px solid #ffffff30;border-radius:999px;padding:7px 14px;min-height:40px;cursor:pointer;backdrop-filter:blur(10px)}
+.hint{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);font-size:13px;color:var(--dim);background:var(--glass);border-radius:999px;padding:6px 14px;pointer-events:none;opacity:0;transition:opacity .6s}
+body.viewonly .card,body.viewonly .bar,body.viewonly .vo{display:none}
+body.viewonly .hint.on{opacity:1}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;800&display=swap" rel="stylesheet">
@@ -336,10 +340,10 @@ vec2 sway(vec3 a){float h=clamp((a.y+2.)/8.,0.,1.6);return uGust.xy*uGust.z*uGus
 const float PI=3.14159265,EYE=${EYE}.;const vec2 TREE=vec2(${TREEP[0]},${TREEP[1]});
 vec4 proj(vec3 p,out float ppr){p-=uEye;float dist=length(p);   /* seen from where you stand */vec3 d=p/dist;vec2 sp;bool hide;
  if(uView>1.5){vec3 q=p*uCam;float f=uRes.y*.5/tan(uVF*.5);ppr=f;float z=clamp(log(dist/.05)/log(4e5),0.,1.)*2.-1.;return vec4(q.x*f*2./uRes.x,q.y*f*2./uRes.y,z*q.z,q.z);}
- if(uView<.5){float a=atan(-d.x,d.z)-uYaw;a=mod(a+PI,2.*PI)-PI;hide=abs(a)>2.6;sp=vec2(a/uHF+.5,(asin(clamp(d.y,-1.,1.))-uPitch)/uVF+.5);ppr=uRes.y/uVF;}
+ if(uView<.5){float a=(dot(d.xz,d.xz)<1e-12?0.:atan(-d.x,d.z))-uYaw;a=mod(a+PI,2.*PI)-PI;hide=abs(a)>2.6;sp=vec2(a/uHF+.5,(asin(clamp(d.y,-1.,1.))-uPitch)/uVF+.5);ppr=uRes.y/uVF;}
  else{float th=acos(clamp(d.y,-1.,1.));vec2 hv=vec2(-d.x,-d.z)/max(sin(th),1e-4);float cs=cos(-uYaw),sn=sin(-uYaw);hv=vec2(cs*hv.x-sn*hv.y,sn*hv.x+cs*hv.y);
   hide=th>2.4;sp=(.5*uRes+hv*th*uFish)/uRes;ppr=uFish;}
- float z=clamp(log(dist/.05)/log(4e5),0.,1.)*2.-1.;return vec4(sp*2.-1.,hide?2.:z,1.);}
+ float z=clamp(log(dist/.05)/log(4e5),0.,1.)*2.-1.;return vec4(sp*2.-1.,hide?1e4:z,1.);}
 /* the water mirrors everything, with a slow ripple */
 vec3 mirror(vec3 p){if(uMirror<.5)return p;p.y=-2.*EYE-p.y;p.x+=.03*sin(p.z*4.+p.y*2.+uT*1.3)*min(1.,(-EYE-p.y)*.4);return p;}`;
 const MLIGHT=`
@@ -588,7 +592,7 @@ precision highp float;in vec3 aP,aN;in float aM;out vec3 vP,vN,vW;flat out float
 ${PROJ}
 void main(){vec3 p=mirror(place(aP));vec3 n=placeN(aN);if(uMirror>.5)n.y=-n.y;vP=p;vN=n;vW=aP;vM=aM;float q;gl_Position=proj(p,q);}`;
 const AFS=`#version 300 es
-precision highp float;in vec3 vP,vN,vW;flat in float vM;out vec4 o;uniform float uLF,uScene,uMirror,uFR,uT;uniform vec3 uSpot,uHole;uniform vec4 uFT[9];uniform vec2 uFO;
+precision highp float;in vec3 vP,vN,vW;flat in float vM;out vec4 o;uniform float uLF,uScene,uMirror,uFR,uT,uView,uYaw,uPitch,uHF,uVF,uGrow;uniform vec2 uRes;uniform vec3 uSpot,uHole;uniform vec4 uFT[9];uniform vec2 uFO;
 ${MLIGHT}
 ${BUMP}
 bool sc(float k){return abs(uScene-k)<.5;}
@@ -605,7 +609,11 @@ const vec3 GOLDC=vec3(163,133,97)/255.;
 vec4 ashlar(vec2 q){float per=1.02,yy=mod(q.y,per),base=floor(q.y/per),cc=yy<.58?0.:1.,hh=cc<.5?.58:.44,fy=yy-(cc<.5?0.:.58),row=base*2.+cc;
  float L=mix(.8,1.5,hash(vec2(row,3.1))),sx=(q.x+hash(vec2(row,7.7))*L)/L,cell=floor(sx),fx=fract(sx)*L;
  return vec4(min(min(fx,L-fx),min(fy,hh-fy)),hash(vec2(cell,row)),fx/L,fy/hh);}
-void main(){vec3 w=vW;if(w.y<-2.03)discard;if(mt(14.)&&(uMirror>.5||!sc(9.)))discard;if(mt(19.)&&uMirror>.5)discard;vec3 Ng=normalize(vN),c;float h=0.,bk=.5,spec=0.,gloss=8.,gm=0.;
+void main(){vec3 w=vW;if(w.y<-2.03)discard;
+ if(uView<.5){   /* the picture is an angular map, but a triangle is filled as if it were flat: where a large one near you would be drawn
+                    somewhere it is not, leave it out (each point is put back where it belongs, and kept only if it lands on its own pixel) */
+  vec3 pe=vP-uEyeF,dd=normalize(pe);float a=(dot(dd.xz,dd.xz)<1e-12?0.:atan(-dd.x,dd.z))-uYaw;a=mod(a+3.14159265,6.2831853)-3.14159265;
+  vec2 sp=vec2(a/uHF+.5,(asin(clamp(dd.y,-1.,1.))-uPitch)/uVF+.5),e=(sp-gl_FragCoord.xy/uRes)*vec2(uRes.x/uRes.y,1.);if(dot(e,e)>.0016)discard;}if(mt(14.)&&(uMirror>.5||!sc(9.)))discard;if(mt(19.)&&uMirror>.5)discard;vec3 Ng=normalize(vN),c;float h=0.,bk=.5,spec=0.,gloss=8.,gm=0.;
  if(mt(0.)){   /* polished black marble, veined, with gold flecks */
   float n=fbm3(w*vec3(.9,.35,.9)),v=1.-smoothstep(0.,.025,abs(n-.47)),v2=1.-smoothstep(0.,.012,abs(fbm3(w*1.7+3.)-.5));
   c=mix(vec3(40,31,27),vec3(63,47,40),smoothstep(.3,.7,n))/255.;c=mix(c,vec3(140,128,118)/255.,v*.6+v2*.35);
@@ -726,6 +734,36 @@ void main(){vec3 w=vW;if(w.y<-2.03)discard;if(mt(14.)&&(uMirror>.5||!sc(9.)))dis
   vec3 g=floor(w*1700.);float gv=smoothstep(.0008,.0002,fw),gr=hash(g.xy+g.z*vec2(7.3,1.9))-.5;   /* the grains: each crystal its own tilt, so its own brightness */
   c=mix(vec3(236,233,226),vec3(248,246,241),n)/255.;c=mix(c,vec3(150,128,92)/255.,k1*.8);c=mix(c,vec3(120,118,116)/255.,k2*.5);c=mix(c,vec3(140,138,134)/255.,k3*.35);c=mix(c,vec3(170,168,164)/255.,k4*.25);
   c*=1.+.08*gr*gv;h=gr*gv*.004;   /* polished: the veins are in the stone, not on it */spec=.9;gloss=80.;bk=.25;}
+ else if(mt(28.)){   /* the wreck's plates, a thousand years in the sea air: dark alloy gone bronze-grey, rust run down from every seam, salt white
+                        where birds roost, weed black-green at the tide line, and moss and grass wherever a plate faces the sky */
+  float fw=length(fwidth(w)),n=fbm3(w*.045),n2=fbm3(w*.31+4.);
+  float pv=vM-27.95;c=mix(vec3(38,37,35),vec3(88,82,70),smoothstep(.15,.85,n*.5+pv*.8+.25))/255.;   /* each plate its own tone */
+  float st=noise(vec2((w.x+w.z)*.9,w.y*.012))*smoothstep(.06,.0,fw*.02);   /* rust streaks, a metre wide: at a distance they average out */
+  c=mix(c,vec3(112,62,34)/255.,smoothstep(.55,.85,mix(.5,st,smoothstep(3.,.4,fw))*.7+n2*.3)*.75);
+  c=mix(c,vec3(205,200,188)/255.,smoothstep(.7,.85,n2)*smoothstep(150.,300.,w.y)*.6);
+  float up=smoothstep(.45,.8,Ng.y),mo=smoothstep(.62-.3*uGrow,.85-.3*uGrow,fbm3(w*.08+2.));   /* uGrow: the green keeps spreading, day by real day */c=mix(c,mix(vec3(52,70,30),vec3(96,112,52),n2)/255.,up*mo*.85);
+  c=mix(c,vec3(30,38,26)/255.,1.-smoothstep(-1.5,5.,w.y));if(vM>28.3)c*=.35;h=n2*.5+up*mo*.3;bk=.8;spec=.35*(1.-up*mo);gloss=18.;}
+ else if(mt(29.)){   /* the frame: a pale alloy that has not rusted, weathered chalky, like bone */
+  float n=fbm3(w*.12),n2=fbm3(w*.9+7.);c=mix(vec3(168,162,148),vec3(214,208,192),n)/255.*(.9+.15*n2);
+  c=mix(c,vec3(110,96,80)/255.,smoothstep(.65,.85,n2)*.5);c=mix(c,vec3(34,42,30)/255.,1.-smoothstep(-1.5,4.,w.y));h=n2*.4;bk=.7;spec=.4;gloss=24.;}
+ else if(mt(30.)){   /* vermilion lacquer on timber (cinnabar red over black), worn pale on the faces turned to the sky */
+  float n=fbm3(w*.6),n2=noise(w.xz*7.+w.y*3.);c=mix(vec3(150,38,24),vec3(196,66,34),n)/255.;c=mix(c,vec3(205,120,90)/255.,smoothstep(.5,.9,Ng.y)*.35);
+  c*=.85+.2*n2;h=n2*.15;bk=.5;spec=.45;gloss=28.;}
+ else if(mt(31.)){   /* fired clay roof tiles, grey-black: rows of round tiles running down the slope */
+  vec2 hz=normalize(Ng.xz+vec2(1e-4));float s=dot(w.xz,vec2(-hz.y,hz.x))/.32,fs=fract(s),fws=fwidth(s);
+  float rib=mix(.5,.5+.5*cos(fs*6.2832),smoothstep(.6,.25,fws));   /* each row a round ridge; past a pixel, their average */
+  c=mix(vec3(44,46,50),vec3(84,86,90),fbm3(w*.4))/255.*(.75+.35*rib);c=mix(c,vec3(70,82,52)/255.,smoothstep(.6,.8,fbm3(w*.2+3.))*.35);
+  h=rib*.5*smoothstep(.6,.25,fws);bk=.8;spec=.25;gloss=20.;}
+ else if(mt(32.)){   /* white lime plaster, dirtied under the eaves and at the foot */
+  float n=fbm3(w*.5);c=mix(vec3(214,208,196),vec3(238,234,224),n)/255.;c*=1.-.18*smoothstep(.55,.9,noise(vec2((w.x+w.z)*1.7,w.y*.15)));h=n*.1;bk=.4;spec=.05;gloss=8.;}
+ else if(mt(33.)){   /* dry-laid granite: big irregular stones, wedged, no mortar */
+  vec3 an=abs(Ng);vec2 q=(an.y>.75?w.xz:(an.x>an.z?w.zy:w.xy))/vec2(1.9,1.1);vec2 i=floor(q),f=fract(q);float d1=9.,d2=9.;float id=0.;
+  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=vec2(hash(i+g),hash(i+g+7.3))*.8+.1,r=g+o-f;float d=dot(r,r);if(d<d1){d2=d1;d1=d;id=hash(i+g+1.7);}else if(d<d2)d2=d;}
+  float e=sqrt(d2)-sqrt(d1),fe=fwidth(e),j=mix(.18,1.-smoothstep(.03,.03+fe*1.5,e),smoothstep(.5,.1,fe));
+  c=mix(vec3(118,116,110),vec3(176,172,162),id)/255.*(.85+.25*noise(w.xy*5.+w.z*3.));c=mix(c,vec3(42,40,38)/255.,j*.75);
+  c=mix(c,vec3(50,60,40)/255.,(1.-smoothstep(-2.,2.5,w.y))*.6);h=(1.-j)*.5+id*.1;bk=.9;spec=.08;gloss=10.;}
+ else if(mt(34.)){   /* old timber, oiled dark: planks along the grain */
+  float n=fbm3(w*vec3(.3,2.,.3)),g=noise(vec2((w.x+w.z)*.15,w.y*6.));c=mix(vec3(42,32,26),vec3(84,64,46),n*.6+g*.4)/255.;h=g*.3;bk=.6;spec=.15;gloss=14.;}
  else c=vec3(40,40,42)/255.;
  if(mt(1.)||mt(2.))gm=1.;
  vec3 N=bump(vP,Ng,h,bk*.5),V=normalize(uEyeF-vP),R=reflect(-V,N);vec3 L;
@@ -766,7 +804,7 @@ void main(){vec3 w=vW;if(w.y<-2.03)discard;if(mt(14.)&&(uMirror>.5||!sc(9.)))dis
  if(mt(19.))a=mix(.3,.85,sqrt(max(dot(N,V),0.)));
  if(mt(23.)){vec3 Ng2=dot(N,V)<0.?-N:N,Rg=reflect(-V,Ng2);float Fg=.04+.96*pow(1.-max(dot(Ng2,V),0.),5.);   /* crown glass, n 1.52: 4% back at normal incidence, nearly all at a glance */
   vec3 Lg=envAt(Rg)*Fg+20.*uSunT*.05*pow(max(dot(Rg,uS),0.),900.)*400.*Fg;float ag=clamp(Fg+.07,0.,1.);
-  L=mix(tonef(air(Lg/ag,vP)),L,gm);a=mix(ag,1.,gm);if(uMirror>.5)a*=.6;}   /* wet: the lake's mirror shows through the film, most at a glance */   /* polished: the lake's reflection shows through, most at a glance */
+  L=mix(tonef(air(Lg/ag,vP)),L,gm);a=mix(ag,1.,gm);if(uMirror>.5)a*=.6;}   /* the lake's mirror shows through the film, most at a glance */
  o=vec4(L,a);}`;
 /* gold motes drifting in the hall */
 const SPVS=`#version 300 es
@@ -969,7 +1007,15 @@ function growForest(){const leaf={dens:38,tip:10,size:.085,maxd:6,roots:7,rootR:
   growTree({...leaf,seed:19,roots:0,pos:[9.5,11],base:at(9.5),len:3.6,r:.21,crownY:at(9.5)+4,cr:3.5}),
   growTree({...leaf,seed:21,roots:0,pos:[2.8,14.2],base:at(2.8),len:3,r:.18,crownY:at(2.8)+4,cr:3.5})]);}
 /* ---- the architecture kit: every curved surface is a grid, and its normals come from the finished surface ---- */
+const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};   /* cross product; unit vector */
 function Kit(){const K={V:[],N:[],M:[],I:[]};
+ /* a round bar from a to b, n sides */
+ K.tube=(a,b,r,mat,ns)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],t=nz(d),e1=nz(cr(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0])),e2=cr(t,e1);
+  K.grid(ns||8,1,(u,v)=>{const q=u*TAU,c=Math.cos(q)*r,s=Math.sin(q)*r;return [a[0]+d[0]*v+e1[0]*c+e2[0]*s,a[1]+d[1]*v+e1[1]*c+e2[1]*s,a[2]+d[2]*v+e1[2]*c+e2[2]*s];},true,mat,
+   (p,n)=>{const w=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],k=w[0]*t[0]+w[1]*t[1]+w[2]*t[2];return n[0]*(w[0]-t[0]*k)+n[1]*(w[1]-t[1]*k)+n[2]*(w[2]-t[2]*k)<0;});};
+ /* a profile [radius, height] turned about a vertical axis, faces outward */
+ K.rev=(cx,cz,prof,mat,nu)=>K.grid(nu,prof.length-1,(u,v)=>{const k=v*(prof.length-1),i=Math.min(prof.length-2,Math.floor(k)),f=k-i,r=prof[i][0]+(prof[i+1][0]-prof[i][0])*f,y=prof[i][1]+(prof[i+1][1]-prof[i][1])*f,a=u*TAU;
+   return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r];},true,mat,(p,n)=>n[0]*(p[0]-cx)+n[2]*(p[2]-cz)<0&&Math.hypot(p[0]-cx,p[2]-cz)>.01);
  K.grid=(nu,nv,fn,closeU,mat,flip)=>{const base=K.V.length/3,P=[];for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++)P.push(fn(i/nu,j/nv));
   const at=(i,j)=>{i=closeU?((i%nu)+nu)%nu:Math.max(0,Math.min(nu,i));j=Math.max(0,Math.min(nv,j));return P[j*(nu+1)+i];};
   for(let j=0;j<=nv;j++)for(let i=0;i<=nu;i++){const p=P[j*(nu+1)+i],a=at(i+1,j),b=at(i-1,j),c=at(i,j+1),d=at(i,j-1);
@@ -1154,7 +1200,7 @@ const PA=prog(AVS,AFS,["aP","aN","aM"]),PS=prog(SPVS,SPFS,[]),PSH=prog(SHVS,SHFS
 const PE=prog(EVS,EFS,["aP","aN","aC","aR"]),PD=prog(SDVS,SDFS,["aP"]),PDP=prog(SDPVS,SDPFS,["aP","aF"]);
 /* ---- the one world: each place turned about you and set out to its distance, nothing scaled; 1 unit = 1 metre ---- */
 const WP=(b0,b,r)=>({rot:b-b0,off:[-Math.sin(b)*r,0,Math.cos(b)*r]}),I0={rot:0,off:[0,0,0]};
-const WG=WP(SCENES[8].yaw,PI,6),WF_=WP(0,-2.62,28),WT=WP(PI,-1.05,70),WV=WP(0,-1.83,0),WO=WP(Math.atan2(-TREEP[0],TREEP[1]),.35,18),WGR=WP(0,1.95,26),WH=WP(0,2.6,40),WA=[WH,WGR,WT];
+const WG=WP(SCENES[8].yaw,PI,6),WF_=WP(0,-2.62,28),WT=WP(PI,-1.05,70),WV=WP(0,-1.83,0),WO=WP(Math.atan2(-TREEP[0],TREEP[1]),.35,18),WGR=WP(0,1.95,26),WH=WP(0,2.6,40);
 const plc=(W,x,z)=>{const c=Math.cos(W.rot),s=Math.sin(W.rot);return [c*x-s*z+W.off[0],s*x+c*z+W.off[2]];};
 const unplc=(W,x,z)=>{x-=W.off[0];z-=W.off[2];const c=Math.cos(W.rot),s=Math.sin(W.rot);return [c*x+s*z,-s*x+c*z];};
 const GPW=plc(WG,GP[0],GP[1]),RVC=plc(WF_,0,4);
@@ -1360,10 +1406,8 @@ function growSpiral(){const K=Kit();
 /* at the spiral's eye, weightless, all in gilt rod: an armillary of three great circles, the sphere your line of sight is measured on,
    with ticks every 10 degrees; a merkaba (two interlocked tetrahedra) inside it; and beneath, Steiner's deltoid, the curve that every Simson line
    of a triangle touches: its circumcircle, the three-cusped curve (cusps at 1.5 R), and 54 of the lines that wrap it. It turns slowly as one piece */
-function growArmillary(){const K=Kit(),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
- const tube=(a,b,r)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],t=nz(d),e1=nz(cr(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0])),e2=cr(t,e1);
-  K.grid(8,1,(u,v)=>{const q=u*TAU,c=Math.cos(q)*r,s=Math.sin(q)*r;return [a[0]+d[0]*v+e1[0]*c+e2[0]*s,a[1]+d[1]*v+e1[1]*c+e2[1]*s,a[2]+d[2]*v+e1[2]*c+e2[2]*s];},true,1,
-   (p,n)=>{const w=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],k=w[0]*t[0]+w[1]*t[1]+w[2]*t[2];return n[0]*(w[0]-t[0]*k)+n[1]*(w[1]-t[1]*k)+n[2]*(w[2]-t[2]*k)<0;});};
+function growArmillary(){const K=Kit();
+ const tube=(a,b,r)=>K.tube(a,b,r,1,8);
  const ring=(c,a,b,Rr,r)=>{const bn=cr(a,b),pt=T=>[c[0]+Rr*(a[0]*Math.cos(T)+b[0]*Math.sin(T)),c[1]+Rr*(a[1]*Math.cos(T)+b[1]*Math.sin(T)),c[2]+Rr*(a[2]*Math.cos(T)+b[2]*Math.sin(T))];
   K.grid(120,8,(u,v)=>{const T=u*TAU,P=v*TAU,ra=[a[0]*Math.cos(T)+b[0]*Math.sin(T),a[1]*Math.cos(T)+b[1]*Math.sin(T),a[2]*Math.cos(T)+b[2]*Math.sin(T)],q=pt(T);
    return [q[0]+r*(ra[0]*Math.cos(P)+bn[0]*Math.sin(P)),q[1]+r*(ra[1]*Math.cos(P)+bn[1]*Math.sin(P)),q[2]+r*(ra[2]*Math.cos(P)+bn[2]*Math.sin(P))];},true,1,
@@ -1386,12 +1430,9 @@ function growArmillary(){const K=Kit(),cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-
    so every one is smaller at the top than at the bottom. Round the great
    shaft a spiral stair climbs 5 turns to the band: jade treads, a gilt helical rail on gilt balusters. Light, reflection and air are the
    lake's own. */
-function growGothic(){const K=Kit(),PH=1.6180340,cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
- const tube=(a,b,r,mat)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],t=nz(d),e1=nz(cr(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0])),e2=cr(t,e1);
-  K.grid(6,1,(u,v)=>{const q=u*TAU,c=Math.cos(q)*r,s=Math.sin(q)*r;return [a[0]+d[0]*v+e1[0]*c+e2[0]*s,a[1]+d[1]*v+e1[1]*c+e2[1]*s,a[2]+d[2]*v+e1[2]*c+e2[2]*s];},true,mat,
-   (p,n)=>{const w=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],k=w[0]*t[0]+w[1]*t[1]+w[2]*t[2];return n[0]*(w[0]-t[0]*k)+n[1]*(w[1]-t[1]*k)+n[2]*(w[2]-t[2]*k)<0;});};
- const rev=(cx,cz,prof,mat,nu)=>K.grid(nu,prof.length-1,(u,v)=>{const k=v*(prof.length-1),i=Math.min(prof.length-2,Math.floor(k)),f=k-i,r=prof[i][0]+(prof[i+1][0]-prof[i][0])*f,y=prof[i][1]+(prof[i+1][1]-prof[i][1])*f,a=u*TAU;
-   return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r];},true,mat,(p,n)=>n[0]*(p[0]-cx)+n[2]*(p[2]-cz)<0&&Math.hypot(p[0]-cx,p[2]-cz)>.01);
+function growGothic(){const K=Kit(),PH=1.6180340;
+ const tube=(a,b,r,mat)=>K.tube(a,b,r,mat,6);
+ const rev=K.rev;
  const B=.10,DIST=160,C0=[-Math.sin(B)*DIST,Math.cos(B)*DIST],WL=-2;
  const spire=(cx,cz,H,lvl,back,parent)=>{const r=H*.085,pb=H*.05,y0=WL+pb,yS=y0+H*.5,yB=yS+H*.035,yT=y0+H,nu=lvl<2?28:lvl<3?18:12;
   const ph=r*1.55;K.box(cx-ph,WL-.8,cz-ph,cx+ph,y0,cz+ph,16);                                    /* stepped plinth */
@@ -1418,13 +1459,10 @@ function growGothic(){const K=Kit(),PH=1.6180340,cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],
    - and at the centre, 1300 m away, a rotunda: a 105 m drum ringed by 36 jade columns, a dome to 410 m, a lantern, and a gold needle
      to 520 m. At 1.3 km it rises 22 degrees above your horizon; the air between thins its colour as it thins the mountains'. */
 function growCitadel(){const K=Kit(),B=.10,f=[-Math.sin(B),Math.cos(B)],rt=[Math.cos(B),Math.sin(B)],WL=-2;
- const cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
+
  const at=(d,s,y)=>[f[0]*d+rt[0]*s,y,f[1]*d+rt[1]*s];
- const rev=(cx,cz,prof,mat,nu)=>K.grid(nu,prof.length-1,(u,v)=>{const k=v*(prof.length-1),i=Math.min(prof.length-2,Math.floor(k)),fr=k-i,r=prof[i][0]+(prof[i+1][0]-prof[i][0])*fr,y=prof[i][1]+(prof[i+1][1]-prof[i][1])*fr,a=u*TAU;
-   return [cx+Math.cos(a)*r,y,cz+Math.sin(a)*r];},true,mat,(p,n)=>n[0]*(p[0]-cx)+n[2]*(p[2]-cz)<0&&Math.hypot(p[0]-cx,p[2]-cz)>.01);
- const tube=(a,b,r,mat)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],t=nz(d),e1=nz(cr(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0])),e2=cr(t,e1);
-  K.grid(8,1,(u,v)=>{const q=u*TAU,c=Math.cos(q)*r,s=Math.sin(q)*r;return [a[0]+d[0]*v+e1[0]*c+e2[0]*s,a[1]+d[1]*v+e1[1]*c+e2[1]*s,a[2]+d[2]*v+e1[2]*c+e2[2]*s];},true,mat,
-   (p,n)=>{const w=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],k=w[0]*t[0]+w[1]*t[1]+w[2]*t[2];return n[0]*(w[0]-t[0]*k)+n[1]*(w[1]-t[1]*k)+n[2]*(w[2]-t[2]*k)<0;});};
+ const rev=K.rev;
+ const tube=(a,b,r,mat)=>K.tube(a,b,r,mat,8);
  const obox=(d0,d1,s0,s1,y0,y1,mat)=>{const P=(i,j,k)=>at(i?d1:d0,k?s1:s0,j?y1:y0),c=at((d0+d1)/2,(s0+s1)/2,(y0+y1)/2);
   K.quad(P(0,0,0),P(1,0,0),P(1,1,0),P(0,1,0),mat,c);K.quad(P(0,0,1),P(1,0,1),P(1,1,1),P(0,1,1),mat,c);K.quad(P(0,0,0),P(0,0,1),P(0,1,1),P(0,1,0),mat,c);
   K.quad(P(1,0,0),P(1,0,1),P(1,1,1),P(1,1,0),mat,c);K.quad(P(0,1,0),P(1,1,0),P(1,1,1),P(0,1,1),mat,c);};
@@ -1475,7 +1513,7 @@ function growCitadel(){const K=Kit(),B=.10,f=[-Math.sin(B),Math.cos(B)],rt=[Math
    a jade handrail on a gilt woven band (two strands braided round it). */
 const HJ=120,ZJ=-62-86;   /* the hall's own floor (local y -2) at 58 m; its arcade ends at z -62 */
 const EYEW=[0,HJ-2+1.6,-62.0];   /* your eye: 1.6 m above the balcony floor, at the centre of its half-circle, so the rail stands 7.65 m off all the way round */
-function growPerch(){const K=Kit(),Y=HJ-2,Z=-62,cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nz=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);};
+function growPerch(){const K=Kit(),Y=HJ-2,Z=-62;
  K.box(-11.2,Y-.6,ZJ-6.8,11.2,Y-.02,Z,10);   /* the hall's raised floor slab */
  const NT=6,dy=(Y-.6+3)/NT;
  for(let i=0;i<NT;i++){const k=NT-1-i,y0=-3+i*dy,y1=y0+dy,hx=12+k*4.5,z0=ZJ-8-k*4.5,z1=Z+.5+k*1.1;
@@ -1489,9 +1527,7 @@ function growPerch(){const K=Kit(),Y=HJ-2,Z=-62,cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a
  const RR=RB-.35,yb=Y,hb=1.0;
  for(let k=0;k<=40;k++){const a=Math.PI*k/40;twist(Math.cos(a)*RR,Z+Math.sin(a)*RR,yb,hb,.055);}
  for(const sx of [-1,1])for(let x=RR+.45;x<11;x+=.45)twist(sx*x,Z+.2,yb,hb,.055);
- const tube=(a,b,r,mat)=>{const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],t=nz(d),e1=nz(cr(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0])),e2=cr(t,e1);
-  K.grid(10,1,(u,v)=>{const q=u*TAU,c=Math.cos(q)*r,s=Math.sin(q)*r;return [a[0]+d[0]*v+e1[0]*c+e2[0]*s,a[1]+d[1]*v+e1[1]*c+e2[1]*s,a[2]+d[2]*v+e1[2]*c+e2[2]*s];},true,mat,
-   (p,n)=>{const w=[p[0]-a[0],p[1]-a[1],p[2]-a[2]],kk=w[0]*t[0]+w[1]*t[1]+w[2]*t[2];return n[0]*(w[0]-t[0]*kk)+n[1]*(w[1]-t[1]*kk)+n[2]*(w[2]-t[2]*kk)<0;});};
+ const tube=(a,b,r,mat)=>K.tube(a,b,r,mat,10);
  const RP=[[-.15,-.02],[-.15,.04],[-.13,.085],[-.07,.125],[0,.14],[.07,.125],[.13,.085],[.15,.04],[.15,-.02],[.12,-.06],[-.12,-.06],[-.15,-.02]],yr=yb+hb+.06,nP=RP.length-1;   /* a moulded handrail 30 cm wide: bullnose top, fillets, a flat soffit */
  const rp=v=>{const k=Math.min(nP-1,Math.floor(v*nP)),f=v*nP-k;return [RP[k][0]+(RP[k+1][0]-RP[k][0])*f,RP[k][1]+(RP[k+1][1]-RP[k][1])*f];};
  K.grid(240,nP,(u,v)=>{const a=Math.PI*u,[o,y]=rp(v);return [Math.cos(a)*(RR+o),yr+y,Z+Math.sin(a)*(RR+o)];},false,27,(p,n,u)=>{const a=Math.PI*u;return n[0]*(p[0]-Math.cos(a)*RR)+n[1]*(p[1]-yr-.04)+n[2]*(p[2]-Z-Math.sin(a)*RR)<0;});
@@ -1501,7 +1537,7 @@ function growPerch(){const K=Kit(),Y=HJ-2,Z=-62,cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a
   for(const ph of [0,Math.PI]){const w=(a,i)=>{const s=a*RR/.22+ph,c=Math.cos(s)*.1,r=RR+c;return [Math.cos(a)*r,yb+hb-.08+Math.sin(s)*.05,Z+Math.sin(a)*r];};tube(w(a0),w(a1),.022,1);}}   /* the braid */
  return K;}
 const SPIR=growSpiral(),ARM=growArmillary(),WSC={rot:0,off:[FEYE[0],0,FEYE[1]]},PANTH=growPantheon(),JADE=growJade(),WJ={rot:0,off:[0,HJ,ZJ]};
-const CASC=growCascade(),WC={rot:0,off:[-Math.sin(.8)*58,0,Math.cos(.8)*58]};WA.push(WC,WJ,I0,I0,WSC,I0,I0,I0);
+const CASC=growCascade(),WC={rot:0,off:[-Math.sin(.8)*58,0,Math.cos(.8)*58]};
 const bbox=V=>{const a=[1e9,1e9,1e9],b=[-1e9,-1e9,-1e9];for(let i=0;i<V.length;i++){const k=i%3;a[k]=Math.min(a[k],V[i]);b[k]=Math.max(b[k],V[i]);}return [a.map(x=>+x.toFixed(1)),b.map(x=>+x.toFixed(1))];};
 /* THE GREAT JET. Out in the lake 350 m east of the balcony, on the bearing where the afternoon's rainbow falls in its spray as seen from there:
    a round flooded court of white marble 140 m across; a basin 70 m across; four tiers whose radii fall by phi (20, 12.4, 7.6, 4.7 m), each
@@ -1533,13 +1569,13 @@ function growFount(){const K=Kit(),Wt={V:[],U:[],I:[]},PHI=(1+Math.sqrt(5))/2;
   K.lathe(cx,cz,[[R*.15,yr-h*1.3],[R*.5,yr-h*1.05],[R*.9,yr-h*.3],[R,yr],[R*.96,yt],[R*.95,yr-.1]],64,20);K.lathe(cx,cz,[[R*.99,yt+.012],[0,yt+.012]],64,21);
   const i0=Wt.V.length/3;curtain(R*1.01,yt,-1.3);for(let q=i0;q<Wt.V.length/3;q++){Wt.V[3*q]+=cx;Wt.V[3*q+2]+=cz;}}
  K.W=Wt;return K;}
-const FNT=growFount();WA.push(WFN);
+const FNT=growFount();
 /* THE GLASS HOUSE, after the great iron-and-glass conservatories (Kibble Palace, the Palacio de Cristal): 36 m across, 31 m to its finial.
    32 gilt cast-iron columns on a marble plinth carry round arches; a curved lower roof, a clerestory, a ribbed upper dome and a lantern, all glazed
    in panes between gilt bars. Palms and a gilt fountain inside; it stands on a marble island stepped down to the lake in flower terraces. */
 const WCN={rot:0,off:[-95,0,70]};
 function growConserv(){const K=Kit(),G=Kit(),R0=18,NB=32,rnd=rng(731);
- const nz=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l);},cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ 
  const tube=(P,rad,mat,nu)=>{const n=P.length-1;   /* a tube along a polyline, its radius a function of the way along */
   K.grid(nu||8,n,(u,v)=>{const k=Math.min(n-1,Math.floor(v*n)),f=v*n-k,p=P[k].map((x,i)=>x+(P[k+1][i]-x)*f),t=nz(P[Math.min(n,k+1)].map((x,i)=>x-P[k][i])),e1=nz(cr(t,Math.abs(t[1])<.9?[0,1,0]:[1,0,0])),e2=cr(t,e1),q=u*TAU,r=rad(v);
    return [p[0]+(e1[0]*Math.cos(q)+e2[0]*Math.sin(q))*r,p[1]+(e1[1]*Math.cos(q)+e2[1]*Math.sin(q))*r,p[2]+(e1[2]*Math.cos(q)+e2[2]*Math.sin(q))*r];},true,mat,
@@ -1580,7 +1616,7 @@ function growConserv(){const K=Kit(),G=Kit(),R0=18,NB=32,rnd=rng(731);
    K.grid(14,2,(u,v)=>{const s=u,e=e0-1.6*s,X=L*(Math.sin(e0)-Math.sin(e))/1.6,Y=L*(Math.cos(e)-Math.cos(e0))/1.6,wv=(v*2-1),w=.6*Math.pow(Math.sin(Math.PI*Math.min(s*1.15,1)),.7);
     return [top[0]+dh[0]*X+sd[0]*wv*w,top[1]+Y-Math.abs(wv)*w*.3,top[2]+dh[2]*X+sd[2]*wv*w];},false,25,(p,n)=>n[1]<0);}}
  K.G=G;return K;}
-const CNS=growConserv();WA.push(WCN);
+const CNS=growConserv();
 const remapM=(K,a,b)=>{for(let i=0;i<K.M.length;i++)if(K.M[i]===a)K.M[i]=b;return K;};   /* the citadel and your tower: one stone, laid the same way */
 /* THE WALKWAY. Your tower and the citadel are two towers of one wall. Between them a walkway 9.2 m wide runs 714 m, falling 37.5 m (1 in 19)
    from your tower's face, 100 m up and 21.6 m under your eye, to the top of the curtain wall (62 m). Over the rotunda and over the spire gate it
@@ -1611,8 +1647,155 @@ function growWalk(){const K=Kit(),B=.10,f=[-Math.sin(B),Math.cos(B)],at=d=>[f[0]
   K.grid(nu,2,(u,v)=>{const x=-w/2+w*u;return pt(sm+x,-HW+2*HW*v,yA(x));},false,12,(p,n)=>n[1]>0);
   for(const sd of [-1,1])K.grid(nu,1,(u,v)=>{const x=-w/2+w*u,yy=yA(x),yd=path(sm+x).y-DB;return pt(sm+x,sd*HW,yy+(yd-yy)*v);},false,26,(p,n,u)=>{const q=path(sm-w/2+w*u);return (n[0]*q.n[0]+n[2]*q.n[1])*sd<0;});}
  return K;}
-WA.push(I0);
-const HALL=growHall(),ARCH=[HALL,growGrotto(),growTemple(),CASC,JADE,PANTH,SPIR,ARM,growGothic(),remapM(growCitadel(),16,26),remapM(growPerch(),16,26),FNT,CNS,growWalk()].map(k=>{const [vao,n]=mesh([k.V,k.N,k.M],[3,3,1],k.I);return {vao,n,tris:k.I.length/3,bb:bbox(k.V)};});
+/* WHERE THEY STAND, measured from your eye on the balcony (EYEW). The scope you look through is a cone of 53.130102 deg (SCOPE, 3:4:5).
+   Turn to bearing 0.90 and the scope holds the two new things exactly: the wreck fills 53.13/phi = 32.84 deg of it, leaving 10.15 deg of
+   open sky to either side; the port, nearer and lower, fills 53.13/phi^2 = 20.29 deg. Everything is then built at true size for those angles. */
+const PHI_=(1+Math.sqrt(5))/2,SCOPE_DEG=Math.atan2(4,3)/D2R;   /* 53.130102 */
+const BWR=.90,AWR=SCOPE_DEG/PHI_*D2R,RWR=560,DWR=RWR/Math.sin(AWR/2),CYW=-2-140;   /* hull radius 560 m; its centre 140 m under the water */
+const HWR=Math.sqrt(DWR*DWR-(EYEW[1]-CYW)**2),CWR=[EYEW[0]-Math.sin(BWR)*HWR,CYW,EYEW[2]+Math.cos(BWR)*HWR];
+const BPT=.82,APT=SCOPE_DEG/PHI_/PHI_*D2R,LPT=200,DPT=LPT/Math.tan(APT/2),CPT=[EYEW[0]-Math.sin(BPT)*DPT,EYEW[2]+Math.cos(BPT)*DPT];   /* the port island: 400 m long, seen end to end */
+/* THE WRECK. A spherical vessel, 1120 m across, that came down in this sea a thousand years ago and settled 140 m deep, its pole thrown
+   35 deg over. A vesica (two circles, each through the other's centre) was torn out of the side that faces you, so you see how it was built:
+   - the hull: 192 x 96 plates, each double (outer skin and inner liner, 1.8 m apart); round the tear they hang bent inwards on their top edge;
+   - the frame: meridian and ring girders under the plates, pale as bone where the plates are gone;
+   - decks: level floors every 34 m (Fibonacci), sheared and tilted with the pole;
+   - the core: a geodesic sphere of radius 560/phi = 346 m, struts on an icosahedron divided by 16, spokes out to the hull;
+   - a girdle round its equator and a stepped crown at its pole; and rubble where it ploughed into the sea floor.
+   The plate seams (0.6 m) are a hundredth of a degree from here: they show as the plates' own small tilts, not as drawn lines. */
+function growWreck(){const K=Kit(),R=RWR,C=CWR,rnd=rng(1000),dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const dv=[-Math.sin(BWR),0,Math.cos(BWR)],ex=[Math.cos(BWR),0,Math.sin(BWR)],tl=35*D2R,ey=nz([ex[0]*Math.sin(tl),Math.cos(tl),ex[2]*Math.sin(tl)]),ez=nz(cr(ex,ey)),ex2=cr(ey,ez);
+ const W=(x,y,z)=>[C[0]+ex2[0]*x+ey[0]*y+ez[0]*z,C[1]+ex2[1]*x+ey[1]*y+ez[1]*z,C[2]+ex2[2]*x+ey[2]*y+ez[2]*z];   /* ship frame -> world */
+ const S=(th,ph,r)=>W(r*Math.sin(th)*Math.cos(ph),r*Math.cos(th),r*Math.sin(th)*Math.sin(ph)),U=(th,ph)=>{const p=S(th,ph,1);return [p[0]-C[0],p[1]-C[1],p[2]-C[2]];};
+ const T=nz([-dv[0],.35,-dv[2]]),ax=nz(cr(T,[0,1,0])),rotA=(v,a)=>{const c=Math.cos(a),s=Math.sin(a),k=dot3(ax,v),q=cr(ax,v);return [v[0]*c+q[0]*s+ax[0]*k*(1-c),v[1]*c+q[1]*s+ax[1]*k*(1-c),v[2]*c+q[2]*s+ax[2]*k*(1-c)];};
+ const BV=.75,C1=rotA(T,BV/2),C2=rotA(T,-BV/2),ang=(a,b)=>Math.acos(Math.max(-1,Math.min(1,dot3(a,b))));   /* the vesica: two caps of 43 deg, centres 43 deg apart */
+ const tear=d=>BV-Math.max(ang(d,C1),ang(d,C2))+.10*(fb(d[0]*7+3,d[2]*7+d[1]*5)-.5)+.05*(fb(d[0]*23,d[1]*23+d[2]*11)-.5);   /* > 0: torn away */
+ const wet=p=>p[1]<-8;
+ /* the plates */
+ const NT=96,NP=192,g=.0005;
+ for(let i=0;i<NT;i++)for(let j=0;j<NP;j++){const t0=i/NT*PI+g,t1=(i+1)/NT*PI-g,p0=j/NP*TAU+g,p1=(j+1)/NP*TAU-g,tm=(t0+t1)/2,pm=(p0+p1)/2,d=U(tm,pm);
+  const m=tear(d),hole=(fb(d[0]*31+d[1]*17,d[2]*31)>.72&&m>-.14)||fb(d[0]*9+5,d[2]*9+d[1]*4)>.8;if(m>0||hole)continue;
+  const c=[S(t0,p0,R),S(t0,p1,R),S(t1,p1,R),S(t1,p0,R)];if(c.every(wet))continue;
+  const inset=(rnd()-.5)*.8;let q=c.map(p=>{const k=(R+inset)/R;return [C[0]+(p[0]-C[0])*k,C[1]+(p[1]-C[1])*k,C[2]+(p[2]-C[2])*k];});
+  if(m>-.06){   /* at the tear's edge the plates hang, bent in about their upper edge */
+   const a=(1+m/.06)*1.1,top=q[0][1]+q[1][1]>q[2][1]+q[3][1]?[0,1]:[2,3],h0=q[top[0]],h1=q[top[1]],axh=nz([h1[0]-h0[0],h1[1]-h0[1],h1[2]-h0[2]]);
+   q=q.map((p,k)=>{if(top.includes(k))return p;const v=[p[0]-h0[0],p[1]-h0[1],p[2]-h0[2]],cc=Math.cos(a),s=Math.sin(a),kk=dot3(axh,v),cx=cr(axh,v);
+    return [h0[0]+v[0]*cc+cx[0]*s+axh[0]*kk*(1-cc),h0[1]+v[1]*cc+cx[1]*s+axh[1]*kk*(1-cc),h0[2]+v[2]*cc+cx[2]*s+axh[2]*kk*(1-cc)];});}
+  K.quad(q[0],q[1],q[2],q[3],27.65+.6*rnd(),C);   /* the fraction carries the plate's own tone */
+  const qi=q.map(p=>{const k=(R-1.8)/R;return [C[0]+(p[0]-C[0])*k,C[1]+(p[1]-C[1])*k,C[2]+(p[2]-C[2])*k];}),far=[C[0]+d[0]*R*3,C[1]+d[1]*R*3,C[2]+d[2]*R*3];
+  K.quad(qi[0],qi[1],qi[2],qi[3],28.4,far);}   /* .4: the liner, in the dark */
+ /* a box girder from a to b: depth along `up`, width across */
+ const beam=(a,b,up,w,h,mat)=>{const t=nz([b[0]-a[0],b[1]-a[1],b[2]-a[2]]),s=nz(cr(t,up)),u=cr(s,t),P=(p,i,j)=>[p[0]+s[0]*w*i+u[0]*h*j,p[1]+s[1]*w*i+u[1]*h*j,p[2]+s[2]*w*i+u[2]*h*j];
+  const m=[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2];if(a[1]<-9&&b[1]<-9)return;
+  for(const [i0,j0,i1,j1] of [[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])K.quad(P(a,i0,j0),P(b,i0,j0),P(b,i1,j1),P(a,i1,j1),mat,m);};
+ const near=(d,k)=>tear(d)>-k;
+ /* the frame: meridians every 4 plates, rings every 4 plates; only where the plates are open or nearly so do you ever see them */
+ for(let j=0,st=2;j<NP;j+=Math.round(st),st=Math.min(9,st*1.09)){const ph=j/NP*TAU;   /* the meridians: each gap 9% wider than the last, round the hull */for(let i=0;i<NT;i++){const ta=i/NT*PI,tb=(i+1)/NT*PI;if(!near(U((ta+tb)/2,ph),.35))continue;
+   const a=S(ta,ph,R-6),b=S(tb,ph,R-6);beam(a,b,U((ta+tb)/2,ph),1.6,4.2,29);}}
+ for(let i=4;i<NT;i+=4){const th=i/NT*PI;for(let j=0;j<NP;j++){const pa=j/NP*TAU,pb=(j+1)/NP*TAU;if(!near(U(th,(pa+pb)/2),.3))continue;
+   const m=tear(U(th,(pa+pb)/2));if(m>.25&&fb(j*.37,i*.51)>.6)continue;   /* deep in the tear some rings are gone */
+   beam(S(th,pa,R-6),S(th,pb,R-6),U(th,(pa+pb)/2),1.4,3.6,29);}}
+ /* the decks */
+ const RI=R/PHI_,Tl=[dot3(T,ex2),dot3(T,ey),dot3(T,ez)],az0=Math.atan2(Tl[2],Tl[0]);
+ for(let y=-R+34*3;y<R-34;y+=34){const ro=Math.sqrt(R*R-y*y)-8,ri=Math.abs(y)<RI?Math.sqrt(RI*RI-y*y)+6:12;if(ro<ri+10)continue;
+  const nu=48,span=1.15,rag=(u)=>ro*(1-.16*fb(u*9+y,y*.1))-ri;
+  for(const [dy,up] of [[0,1],[-1.6,0]])K.grid(nu,2,(u,v)=>{const a=az0-span+2*span*u,r=ri+rag(u)*v;return W(Math.cos(a)*r,y+dy,Math.sin(a)*r);},false,29,(p,n)=>{const k=dot3(n,ey);return up?k<0:k>0;});}
+ /* the core: a geodesic sphere */
+ {let F=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const t=PHI_,Vt=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(nz),key=new Map();
+  const mid=(a,b)=>{const k=a<b?a+"_"+b:b+"_"+a;if(!key.has(k)){Vt.push(nz(Vt[a].map((x,i)=>x+Vt[b][i])));key.set(k,Vt.length-1);}return key.get(k);};
+  for(let r=0;r<2;r++){const nf=[];for(const [a,b,c] of F){const ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);nf.push([a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]);}F=nf;}
+  const P=v=>W(v[0]*RI,v[1]*RI,v[2]*RI),Dw=v=>{const p=P(v);return nz([p[0]-C[0],p[1]-C[1],p[2]-C[2]]);},done=new Set();
+  for(const f of F)for(let e=0;e<3;e++){const a=f[e],b=f[(e+1)%3],k=a<b?a+"_"+b:b+"_"+a;if(done.has(k))continue;done.add(k);
+   const dm=Dw(Vt[a].map((x,i)=>(x+Vt[b][i])/2));if(dot3(dm,T)<-.1)continue;beam(P(Vt[a]),P(Vt[b]),dm,1.3,2.6,29);}
+  for(const f of F){const d=Dw(f.map(i=>Vt[i]).reduce((s,v)=>s.map((x,i)=>x+v[i]),[0,0,0]).map(x=>x/3));if(dot3(d,T)<-.2||hh(f[0]*.13,f[1]*.07)<.45)continue;
+   const q=f.map(i=>P(Vt[i]));K.quad(q[0],q[1],q[2],q[2],28,C);}
+  for(let i=0;i<Vt.length;i++){const d=Dw(Vt[i]);if(tear(d)<.05||hh(i*.31,2.7)<.35)continue;const p=P(Vt[i]);beam(p,[C[0]+d[0]*(R-8),C[1]+d[1]*(R-8),C[2]+d[2]*(R-8)],cr(d,ex2),1.2,1.2,29);}}
+ /* the girdle */
+ for(let j=0;j<NP;j++){const pa=j/NP*TAU,pb=(j+1)/NP*TAU,d=U(PI/2,(pa+pb)/2);if(tear(d)>-.04||hh(j*.71,1.3)<.07)continue;
+  const ring=(r,y)=>[W(r*Math.cos(pa),y,r*Math.sin(pa)),W(r*Math.cos(pb),y,r*Math.sin(pb))];
+  const [a0,b0]=ring(R+16,-14),[a1,b1]=ring(R+16,14),[a2,b2]=ring(R-1,14),[a3,b3]=ring(R-1,-14),m=W(R*Math.cos((pa+pb)/2),0,R*Math.sin((pa+pb)/2));
+  K.quad(a0,b0,b1,a1,28,C);K.quad(a1,b1,b2,a2,28,[m[0]-ey[0]*99,m[1]-ey[1]*99,m[2]-ey[2]*99]);K.quad(a3,b3,b0,a0,28,[m[0]+ey[0]*99,m[1]+ey[1]*99,m[2]+ey[2]*99]);}
+ /* the crown: five rings stepping up round the pole, each 1/phi the height of the one inside it */
+ {const nu=144;let hgt=21;for(let k=0;k<5;k++){const th=.05+k*.055,r=R*Math.sin(th),y0=R*Math.cos(th)-2,th2=th+.03,r2=R*Math.sin(th2);
+   K.grid(nu,1,(u,v)=>{const a=u*TAU;return W(Math.cos(a)*r,y0+hgt*v,Math.sin(a)*r);},true,29,(p,n)=>{const q=[p[0]-C[0],p[1]-C[1],p[2]-C[2]],k2=dot3(q,ey),rad=[q[0]-ey[0]*k2,q[1]-ey[1]*k2,q[2]-ey[2]*k2];return dot3(n,rad)<0;});
+   K.grid(nu,1,(u,v)=>{const a=u*TAU,rr=r+(r2-r)*v;return W(Math.cos(a)*rr,y0+hgt-(hgt+R*(Math.cos(th)-Math.cos(th2)))*v*v,Math.sin(a)*rr);},true,28,(p,n)=>dot3(n,ey)<0);
+   hgt/=PHI_;}}
+ /* the sea floor it ploughed up: a skirt of rubble round its waterline */
+ {const rw=Math.sqrt(R*R-(C[1]+2)**2);for(let k=0;k<110;k++){const a=k/110*TAU+rnd()*.05,o=4+rnd()*40,rr=7+rnd()*22;K.rock(C[0]+Math.cos(a)*(rw+o),-6-rnd()*4,C[2]+Math.sin(a)*(rw+o),rr,15,k);}}
+ return K;}
+/* THE PORT, for ships of the sea and ships of the sky, built the Japanese way: a castle island of curved, dry-laid granite (its walls
+   bow out at the foot and stand straight at the top), timber halls under deep tiled roofs that lift at the corners, a nine-storey
+   pagoda for its watch tower, three landing stages on vermilion columns, piers on piles, and a gate standing in the water.
+   400 x 220 m, its long side square to your line of sight; storeys and pads step by phi. */
+function growPort(){const K=Kit(),O=CPT,uz=[-Math.sin(BPT),Math.cos(BPT)],ux=[Math.cos(BPT),Math.sin(BPT)],rnd=rng(48);
+ const P=(x,y,z)=>[O[0]+ux[0]*x+uz[0]*z,y,O[1]+ux[1]*x+uz[1]*z];
+ const box=(x0,x1,y0,y1,z0,z1,mat)=>{const Q=(i,j,k)=>P(i?x1:x0,j?y1:y0,k?z1:z0),c=P((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
+  [[Q(0,0,0),Q(0,1,0),Q(0,1,1),Q(0,0,1)],[Q(1,0,0),Q(1,1,0),Q(1,1,1),Q(1,0,1)],[Q(0,1,0),Q(1,1,0),Q(1,1,1),Q(0,1,1)],[Q(0,0,0),Q(1,0,0),Q(1,1,0),Q(0,1,0)],[Q(0,0,1),Q(1,0,1),Q(1,1,1),Q(0,1,1)],[Q(0,0,0),Q(1,0,0),Q(1,0,1),Q(0,0,1)]].forEach(q=>K.quad(q[0],q[1],q[2],q[3],mat,c));};
+ const A=200,B=110,NE=5,AL=2*A/(1+PHI_),AR=2*A-AL,BF=B/Math.sqrt(PHI_),   /* not even: the east end is phi times the west, the back phi^1/2 times the front */
+  se=(t,s)=>{const c=Math.cos(t),sn=Math.sin(t);return [(c>0?AR:AL)*s*Math.sign(c)*Math.pow(Math.abs(c),2/NE),(sn>0?B:BF)*s*Math.sign(sn)*Math.pow(Math.abs(sn),2/NE)];};
+ const TOP=8;
+ /* the island: its wall bows out 10 m at the waterline (the curve of a thrown rope), its top paved */
+ K.grid(200,8,(u,v)=>{const t=u*TAU,[x,z]=se(t,1),ax_=x>0?AR:AL,bz_=z>0?B:BF,o=10*Math.pow(1-v,2),l=Math.hypot(x/ax_/ax_,z/bz_/bz_)||1,nx=x/ax_/ax_/l,nz_=z/bz_/bz_/l;return P(x+nx*o,-4+(TOP+4)*v,z+nz_*o);},true,33,(p,n)=>{const q=[p[0]-O[0],p[2]-O[1]];return n[0]*q[0]+n[2]*q[1]<0;});
+ K.grid(200,10,(u,v)=>{const [x,z]=se(u*TAU,1-v);return P(x,TOP,z);},true,26,(p,n)=>n[1]<0);
+ /* a roof: hipped, its slope hollowed (it falls steeply then flattens), the four corners lifted */
+ const roof=(cx,cz,hx,hz,ye,rise,ov,lift,mat)=>{const ix=Math.max(hx-hz*.95,hz*.04),iz=hz*.04;
+  const pt=(u,v,dy)=>{const a=u*TAU,c=Math.cos(a),s=Math.sin(a),m=Math.max(Math.abs(c),Math.abs(s)),dx=c/m,dz=s/m,corner=Math.min(Math.abs(c),Math.abs(s))/m;
+   const x=dx*(ix+(hx+ov-ix)*v),z=dz*(iz+(hz+ov-iz)*v),y=ye+rise*Math.pow(1-v,1.5)+lift*v*v*corner*corner+dy;return P(cx+x,y,cz+z);};
+  K.grid(64,8,(u,v)=>pt(u,v,0),true,mat,(p,n)=>n[1]<0);K.grid(64,2,(u,v)=>pt(u,v,-.7),true,34,(p,n)=>n[1]>0);
+  K.tube(P(cx-ix,ye+rise+.2,cz),P(cx+ix+.01,ye+rise+.2,cz),.9,34,8);};
+ /* the pagoda: nine storeys, each 1/phi^(1/4) the width of the one below */
+ {const cx=-105,cz=-22;let hw=14,y=TOP;box(cx-hw-3,cx+hw+3,y,y+3,cz-hw-3,cz+hw+3,33);y+=3;
+  const f=Math.pow(PHI_,-.25);for(let k=0;k<9;k++){const h=k?7.2:10;box(cx-hw,cx+hw,y,y+h,cz-hw,cz+hw,32);
+   for(const sx of [-1,1])for(const sz of [-1,1])box(cx+sx*hw-.9,cx+sx*hw+.9,y,y+h,cz+sz*hw-.9,cz+sz*hw+.9,30);
+   box(cx-hw-.3,cx+hw+.3,y+h-1.2,y+h,cz-hw-.3,cz+hw+.3,30);
+   roof(cx,cz,hw,hw,y+h,hw*.42,hw*.55,hw*.16,31);y+=h+hw*.42*.35;hw*=f;}
+  const sp=P(cx,y+hw*.3,cz);K.tube(sp,P(cx,y+22,cz),.8,1,10);for(let r=0;r<9;r++){const yy=y+5+r*1.6;K.lathe(sp[0],sp[2],[[1.9,yy],[1.9,yy+.6],[.8,yy+.6]],16,1);}}
+ /* the halls: long timber sheds for the ships of the sea, white walls between vermilion posts */
+ for(const [x0,x1,z0,z1] of [[-70,-14,-74,-40],[4,95,-80,-48]]){   /* 56 and 91 m: phi apart */const yh=TOP+16;box(x0,x1,TOP,yh,z0,z1,32);
+  for(let x=x0;x<=x1+.1;x+=(x1-x0)/Math.round((x1-x0)/8)){box(x-.6,x+.6,TOP,yh,z0-.6,z0+.6,30);box(x-.6,x+.6,TOP,yh,z1-.6,z1+.6,30);}
+  box(x0-.6,x1+.6,yh-1.4,yh,z0-.7,z1+.7,30);roof((x0+x1)/2,(z0+z1)/2,(x1-x0)/2,(z1-z0)/2,yh,(z1-z0)*.36,5,1.6,31);}
+ /* the landing stages: a granite drum, a ring of vermilion columns, a deck of dressed stone ringed in gold */
+ const pad=(cx,cz,r,yt,ship)=>{const q=P(cx,0,cz),X=q[0],Z=q[2],rd=r/PHI_;
+  K.lathe(X,Z,[[rd*1.25,TOP-.1],[rd,yt-5],[rd,yt-3.2]],48,33);
+  K.lathe(X,Z,[[rd,yt-3.2],[r-1.5,yt-2.4],[r,yt-1.6],[r,yt]],96,34);K.lathe(X,Z,[[r,yt],[0,yt]],96,26);K.lathe(X,Z,[[r*.62+.6,yt+.03],[r*.62,yt+.03]],96,1);
+  K.lathe(X,Z,[[r-.5,yt],[r-.5,yt+1.1],[r-.1,yt+1.1],[r-.1,yt]],96,30);
+  const nc=Math.round(r*TAU/9/4)*4;for(let k=0;k<nc;k++){const a=k/nc*TAU,cxp=X+Math.cos(a)*(r-5),czp=Z+Math.sin(a)*(r-5);K.lathe(cxp,czp,[[1.5,TOP-.1],[1.2,TOP+.6],[1.2,yt-2.6],[1.9,yt-2.4]],10,30);}
+  if(ship){   /* a ship of the sky at rest: a lens 48 m across, its rim banded in gold */
+   K.lathe(X,Z,[[0,yt+2],[10,yt+2.6],[21,yt+5],[24,yt+7],[24.4,yt+8],[22,yt+10],[14,yt+13],[6,yt+14.3],[0,yt+14.6]],64,29);K.lathe(X,Z,[[24.5,yt+7.1],[24.5,yt+8.1]],64,1);
+   for(let k=0;k<4;k++){const a=k*PI/2+PI/4;K.tube([X+Math.cos(a)*14,yt+4,Z+Math.sin(a)*14],[X+Math.cos(a)*17,yt,Z+Math.sin(a)*17],.6,29,6);}}};
+ pad(150,30,55,34,true);pad(46,54,34,21+TOP,false);pad(-28,62,21,13+TOP,false);   /* 55, 34, 21 m: each stage the next smaller number of the run, and lower */
+ /* the piers, out towards you on piles, and the boats along them */
+ for(const [x,len] of [[-112,34],[-60,55],[14,89],[118,144]]){const z0=-BF-6,z1=z0-len;   /* piers lengthening eastward: 34, 55, 89, 144 m */box(x-5,x+5,.8,1.8,z1,z0,34);
+  for(let z=z0;z>z1;z-=10)for(const s of [-1,1])box(x+s*4.4-.4,x+s*4.4+.4,-3,.8,z-.4,z+.4,34);
+  for(let k=0;k<Math.floor(len/34);k++){const L=len/PHI_/PHI_*(1-.12*k)+8,Bm=L*.2,zc=z0-L*.6-k*(L+10),xc=x+(k%2?-1:1)*(6+Bm/2+1);   /* a boat: a hull lofted from round sections, a deckhouse */
+   K.grid(10,16,(u,v)=>{const s=v*2-1,w=Bm/2*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(s),3))),q=PI*u,dd=2.6*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(s),6)));return P(xc+w*Math.cos(q),1.2-dd*Math.sin(q)+.6*s*s,zc+s*L/2);},false,34,(p,n)=>{const c=P(xc,2.5,zc);return n[0]*(p[0]-c[0])+n[1]*(p[1]-c[1])+n[2]*(p[2]-c[2])<0;});
+   box(xc-Bm*.3,xc+Bm*.3,1.2,4.2,zc-L*.15,zc+L*.12,32);roof(xc,zc-L*.015,Bm*.32,L*.14,4.2,1.6,.8,.3,31);}}
+ /* the gate in the water, 160 m out on the axis of the port: two posts, a tie beam, and a black lintel whose ends sweep up */
+ {const zg=-BF-160,hw=22,H=34,gx=AR-2*A/PHI_;   /* the gate stands on the golden section of the island, not its middle */for(const s of [-1,1]){const b=P(gx+s*hw,-4,zg),t=P(gx+s*hw*.97,H,zg);K.tube(b,t,1.9,30,16);K.lathe(b[0],b[2],[[2.6,-4],[2.6,1.2],[2.1,1.2]],16,34);}
+  box(gx-hw-7,gx+hw+7,H-9,H-7.4,zg-.8,zg+.8,30);box(gx-1,gx+1,H-7.4,H-1.6,zg-.7,zg+.7,30);
+  const X_=u=>gx+(u*2-1)*(hw+11),yb=x=>H-1.6+.0045*(x-gx)**2,yt_=x=>H+1.2+.0058*(x-gx)**2;   /* the lintel: thicker as it sweeps up */
+  K.grid(40,1,(u,v)=>{const x=X_(u);return P(x,yt_(x),zg+(v*2-1)*1.8);},false,34,(p,n)=>n[1]<0);K.grid(40,1,(u,v)=>{const x=X_(u);return P(x,yb(x),zg+(v*2-1)*1.6);},false,34,(p,n)=>n[1]>0);
+  for(const sd of [-1,1])K.grid(40,1,(u,v)=>{const x=X_(u);return P(x,yb(x)+(yt_(x)-yb(x))*v,zg+sd*(1.6+.2*v));},false,34,(p,n)=>(n[0]*uz[0]+n[2]*uz[1])*sd<0);}
+ return K;}
+/* Seen from where you stand, a straight edge is drawn as a straight line on the screen, but the picture is an angular map: an edge that
+   spans many degrees close to your eye must bend, and drawn straight it smears across the view. So every triangle near the eye is cut
+   until it spans no more than 3 deg as seen from the eye: far away nothing changes. */
+function fineFor(K,eye,maxA){const V=K.V,N=K.N,M=K.M,I=K.I,nV=[],nN=[],nM=[],nI=[],lim=maxA*D2R;
+ const dir=i=>{const x=V[i*3]-eye[0],y=V[i*3+1]-eye[1],z=V[i*3+2]-eye[2],l=Math.hypot(x,y,z)||1;return [x/l,y/l,z/l];};
+ for(let i=0;i<V.length;i++){nV.push(V[i]);nN.push(N[i]);}for(const m of M)nM.push(m);
+ const mid=new Map(),split=(a,b)=>{const k=a<b?a+"_"+b:b+"_"+a;if(mid.has(k))return mid.get(k);const j=nV.length/3;
+  for(let c=0;c<3;c++){nV.push((nV[a*3+c]+nV[b*3+c])/2);}let n=[0,1,2].map(c=>nN[a*3+c]+nN[b*3+c]);const l=Math.hypot(...n)||1;nN.push(n[0]/l,n[1]/l,n[2]/l);nM.push(nM[a]);mid.set(k,j);return j;};
+ const D=i=>{const x=nV[i*3]-eye[0],y=nV[i*3+1]-eye[1],z=nV[i*3+2]-eye[2],l=Math.hypot(x,y,z)||1;return [x/l,y/l,z/l];},ang=(a,b)=>{const p=D(a),q=D(b);return Math.acos(Math.max(-1,Math.min(1,p[0]*q[0]+p[1]*q[1]+p[2]*q[2])));};
+ const st=[];for(let i=0;i<I.length;i+=3)st.push([I[i],I[i+1],I[i+2],0]);
+ while(st.length){const [a,b,c,d]=st.pop(),e=[ang(a,b),ang(b,c),ang(c,a)],m=Math.max(...e);
+  if(m<=lim||d>=18){nI.push(a,b,c);continue;}
+  if(e[0]===m){const x=split(a,b);st.push([a,x,c,d+1],[x,b,c,d+1]);}else if(e[1]===m){const x=split(b,c);st.push([a,b,x,d+1],[a,x,c,d+1]);}else{const x=split(c,a);st.push([a,b,x,d+1],[x,b,c,d+1]);}}
+ return Object.assign(K,{V:nV,N:nN,M:nM,I:nI});}
+/* THE ELEMENTS: everything that stands, and where it stands. They never change; only the light and the weather do (see weather()).
+   The first five are also places of their own (scenes 5, 6, 7 and 11 draw one of them alone). */
+const HALL=growHall(),ELEMENTS=[[HALL,WH],[growGrotto(),WGR],[growTemple(),WT],[CASC,WC],[fineFor(JADE,[EYEW[0]-WJ.off[0],EYEW[1]-WJ.off[1],EYEW[2]-WJ.off[2]],3),WJ],[PANTH,I0],[SPIR,I0],[ARM,WSC],[growGothic(),I0],
+ [remapM(growCitadel(),16,26),I0],[fineFor(remapM(growPerch(),16,26),EYEW,3),I0],[FNT,WFN],[CNS,WCN],[fineFor(growWalk(),EYEW,3),I0],[growWreck(),I0],[growPort(),I0]];
+const WA=ELEMENTS.map(e=>e[1]),ARCH=ELEMENTS.map(e=>e[0]).map(k=>{const [vao,n]=mesh([k.V,k.N,k.M],[3,3,1],k.I);return {vao,n,tris:k.I.length/3,bb:bbox(k.V)};});
 const [vaoCW,nCW]=mesh([CASC.W.V,CASC.W.U],[3,2],CASC.W.I);
 /* ---- THE GREAT JET's falling sheets and its spray ---- */
 const FCVS=`#version 300 es
@@ -1865,6 +2048,17 @@ function phaseName(s,t){const e=Math.asin(s[1])/D2R,am=t<.5;
  if(e<-18)return "Night";if(e<-6)return am?"Dawn twilight":"Dusk twilight";if(e<-.8)return am?"First light":"Last light";
  if(e<6)return am?"Sunrise":"Sunset";const noon=Math.asin(Math.sin(LAT)*Math.sin(DEC)+Math.cos(LAT)*Math.cos(DEC))/D2R;
  if(e>noon-4)return "Midday";return am?"Morning":"Afternoon";}
+/* THE ENVIRONMENT: what changes. weather, one for every place: air temperature swings 14 +/- 7 C (low at dawn, high at 15:00) over a fixed dew point of 9.5 C;
+    humidity from the Magnus formula; haze grows with humidity (Hanel, gamma 0.6); at the dew point, mist forms on the lake.
+    Wind: a sea breeze blowing in off the sea by day, a weaker land breeze out to it by night, veered a little, with gusts */
+/* Horizon is not finished: from the day the wreck was added it goes on weathering by itself, by the real calendar. Moss and grass
+   take the plates that face the sky, fast at first and then ever more slowly (half the way in a year, most of it in four). */
+const GROWN=Date.UTC(2026,11,10);let GROW=0;
+function weather(t,dt,pn){GROW=1-Math.exp(-Math.max(0,Date.now()-GROWN)/864e5/526);const hr=t*24,es=x=>6.112*Math.exp(17.62*x/(243.12+x));TC=14+7*Math.cos(TAU*(hr-15)/24);RH=Math.min(1,es(9.5)/es(TC));
+  BMv=bM*Math.pow(1-Math.min(RH,.97),-.6)/Math.pow(.3,-.6);FOG=sstep(.92,1,RH)*2.5e-3;
+  const sb=Math.cos(TAU*(hr-14.5)/24),dx=-Math.sin(OCB),dz=Math.cos(OCB);let wx=-sb*dx+.25*dz*Math.sign(sb),wz=-sb*dz-.25*dx*Math.sign(sb);const l=Math.hypot(wx,wz)||1;
+  WX=wx/l;WZ=wz/l;WS=(1.2+3.3*Math.max(0,sb)+.8*Math.max(0,-sb))*(1+.25*Math.sin(pn/1000*.7)*Math.sin(pn/1000*.23));
+  if(playing){const sd=dt/DAYS[speed]*86400;CLD[0]-=WX*WS*2*sd/2600;CLD[1]-=WZ*WS*2*sd/2600;}}
 function frame(){
  const pn=performance.now(),dt=Math.min(.1,(pn-last)/1000);last=pn;ft=ft*.92+dt*1000*.08;
  if(FIXED)scale=FIXED;else if(ft>28&&scale>.4)scale=Math.max(.4,scale-.05);else if(ft<14&&scale<1)scale=Math.min(1,scale+.02);
@@ -1872,14 +2066,7 @@ function frame(){
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}
  if(playing){t=(t+dt/DAYS[speed])%1;day.value=Math.round(t*1440);}
  const s=sunDir(t),el=Math.asin(s[1]);if(CAPQ){window.__s=s;window.__sunAt=sunDir;window.__g={GPW,EYEW,WT:WT.off,WC:WC.off,WO:WO.off,WH:WH.off,WGR:WGR.off,WF:WF_.off,WSC:WSC.off,GP};}
- /* weather, one for every place: air temperature swings 14 +/- 7 C (low at dawn, high at 15:00) over a fixed dew point of 9.5 C;
-    humidity from the Magnus formula; haze grows with humidity (Hanel, gamma 0.6); at the dew point, mist forms on the lake.
-    Wind: a sea breeze blowing in off the sea by day, a weaker land breeze out to it by night, veered a little, with gusts */
- {const hr=t*24,es=x=>6.112*Math.exp(17.62*x/(243.12+x));TC=14+7*Math.cos(TAU*(hr-15)/24);RH=Math.min(1,es(9.5)/es(TC));
-  BMv=bM*Math.pow(1-Math.min(RH,.97),-.6)/Math.pow(.3,-.6);FOG=sstep(.92,1,RH)*2.5e-3;
-  const sb=Math.cos(TAU*(hr-14.5)/24),dx=-Math.sin(OCB),dz=Math.cos(OCB);let wx=-sb*dx+.25*dz*Math.sign(sb),wz=-sb*dz-.25*dx*Math.sign(sb);const l=Math.hypot(wx,wz)||1;
-  WX=wx/l;WZ=wz/l;WS=(1.2+3.3*Math.max(0,sb)+.8*Math.max(0,-sb))*(1+.25*Math.sin(pn/1000*.7)*Math.sin(pn/1000*.23));
-  if(playing){const sd=dt/DAYS[speed]*86400;CLD[0]-=WX*WS*2*sd/2600;CLD[1]-=WZ*WS*2*sd/2600;}}
+ weather(t,dt,pn);
  const mins=Math.round(t*1440)%1440,clk=String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0"),ph=phaseName(s,t);
  if(clk+ph!==cur){cur=clk+ph;$("clock").textContent=clk;$("phase").textContent=ph;$("wx").textContent=TC.toFixed(1)+" \u00b0C \u00b7 humidity "+Math.round(RH*100)+"% \u00b7 wind "+WS.toFixed(1)+" m/s"+(FOG>2e-5?" \u00b7 mist":"");}
  const R=rot(POLE,SGN*TAU*t),Rt=[R[0],R[3],R[6],R[1],R[4],R[7],R[2],R[5],R[8]];
@@ -1891,7 +2078,7 @@ function frame(){
   CAM.set([...r,...u,...f]);drawHUD(r,u,f,vf*W/H,vf);WSC.rot=pn/1000*.12;}
  gl.viewport(0,0,W,H);
  gl.uniform2f(U("uRes"),W,H);gl.uniform3fv(U("uEyeS"),eyeAt());gl.uniform3fv(U("uS"),s);gl.uniform3fv(U("uSunT"),trans(EYE,s));gl.uniform3fv(U("uSunTc"),trans(1800,s));
- gl.uniformMatrix3fv(U("uSky"),false,Rt);const zen=atmo([0,1,0],s);gl.uniform3fv(U("uAmb"),zen);gl.uniform1f(U("uExp"),Math.min(.55/(lum(zen)+1e-5),300));gl.uniform1f(U("uT"),pn/1000%3600);gl.uniform1f(U("uDay"),t);gl.uniform1f(U("uBM"),BMv);gl.uniform1f(U("uFog"),FOG);gl.uniform3f(U("uWind"),WX,WZ,WS);gl.uniform2f(U("uCloud"),CLD[0],CLD[1]);
+ gl.uniformMatrix3fv(U("uSky"),false,Rt);const zen=atmo([0,1,0],s);gl.uniform3fv(U("uAmb"),zen);gl.uniform1f(U("uT"),pn/1000%3600);gl.uniform1f(U("uDay"),t);gl.uniform1f(U("uBM"),BMv);gl.uniform1f(U("uFog"),FOG);gl.uniform3f(U("uWind"),WX,WZ,WS);gl.uniform2f(U("uCloud"),CLD[0],CLD[1]);
  gl.uniform1f(U("uView"),view);gl.uniformMatrix3fv(U("uCam"),false,CAM);gl.uniform2f(U("uRip"),FEYE[0],FEYE[1]);gl.uniform1f(U("uYaw"),yaw);gl.uniform1f(U("uPitch"),pitch);gl.uniform1f(U("uVF"),vf);gl.uniform1f(U("uHF"),vf*W/H);const FISH=.5*Math.hypot(W,H)/1.5;gl.uniform1f(U("uFish"),FISH);   /* the dome: screen corners reach 86 deg from straight up, so the sky fills the whole screen */
  const sc=SCENES[scene],gw=Math.exp(-Math.pow((el-sc.el)/sc.w,2));gl.uniform1f(U("uGW"),gw);const EXP=Math.min(.55/(lum(zen)+1e-5),300)*(1+(sc.k-1)*gw);gl.uniform1f(U("uExp"),EXP);   /* the opal tree is seen as the photo was taken: exposed for the tree, so the night goes black */gl.uniform1f(U("uNight"),1-Math.min(1,Math.max(0,(el/D2R+14)/10)));
  const FLASH=(scene===2||scene===9)?flashAt(pn):0,LIGHT=1-sstep(-.04,.08,el),LF=Math.min(1,lum(zen)*EXP/.55);
@@ -1914,7 +2101,7 @@ function frame(){
  const sT=trans(EYE,s);
  const setU=(p,m)=>{gl.useProgram(p);gl.uniform2f(UN(p,"uRes"),W,H);gl.uniform3fv(UN(p,"uEye"),eyeAt());gl.uniform3fv(UN(p,"uEyeF"),eyeAt());gl.uniform3fv(UN(p,"uS"),s);gl.uniform3fv(UN(p,"uSunT"),sT);gl.uniform3fv(UN(p,"uAmb"),zen);
   gl.uniform1f(UN(p,"uT"),pn/1000%3600);gl.uniform1f(UN(p,"uView"),view);gl.uniform3f(UN(p,"uGust"),WX,WZ,WS);gl.uniformMatrix3fv(UN(p,"uCam"),false,CAM);gl.uniform2f(UN(p,"uPC"),GPW[0],GPW[1]);gl.uniform4fv(UN(p,"uFT"),FTU);gl.uniform2f(UN(p,"uFO"),SPO[0],SPO[1]);gl.uniform1f(UN(p,"uFR"),SPR);gl.uniform1f(UN(p,"uCave"),scene===9?1:0);gl.uniform1f(UN(p,"uYaw"),yaw);gl.uniform1f(UN(p,"uPitch"),pitch);gl.uniform1f(UN(p,"uHF"),vf*W/H);gl.uniform1f(UN(p,"uVF"),vf);
-  gl.uniform1f(UN(p,"uFish"),FISH);gl.uniform1f(UN(p,"uExp"),EXP);gl.uniform1f(UN(p,"uMirror"),m);gl.uniform1f(UN(p,"uLF"),LF);gl.uniform1f(UN(p,"uIR"),scene===4?1:0);gl.uniform3f(UN(p,"uLeafCol"),174/255,28/255,153/255);
+  gl.uniform1f(UN(p,"uFish"),FISH);gl.uniform1f(UN(p,"uGrow"),GROW);gl.uniform1f(UN(p,"uExp"),EXP);gl.uniform1f(UN(p,"uMirror"),m);gl.uniform1f(UN(p,"uLF"),LF);gl.uniform1f(UN(p,"uIR"),scene===4?1:0);gl.uniform3f(UN(p,"uLeafCol"),174/255,28/255,153/255);
   gl.uniform1f(UN(p,"uOld"),scene===8?1:0);gl.uniform4f(UN(p,"uOff"),0,0,0,1);gl.uniform1f(UN(p,"uRot"),0);gl.uniform3f(UN(p,"uClip"),0,0,1e9);
   gl.uniform1i(UN(p,"uSM"),1);gl.uniform3fv(UN(p,"uEnv"),ENV);gl.uniformMatrix4fv(UN(p,"uLV"),false,LV);gl.uniform1f(UN(p,"uShOn"),scene===9?1:0);gl.uniform1f(UN(p,"uOpal"),scene===10?1:0);gl.uniform1f(UN(p,"uTO"),pn/1000%3600);gl.uniform1f(UN(p,"uBM"),BMv);gl.uniform1f(UN(p,"uFog"),FOG);gl.uniform3f(UN(p,"uWind"),WX,WZ,WS);gl.uniform1f(UN(p,"uLight"),LIGHT);
   if(scene===9)gl.uniform3f(UN(p,"uPet"),GPW[0],GPW[1],10);else gl.uniform3f(UN(p,"uPet"),1e4,1e4,1);
@@ -1989,25 +2176,18 @@ requestAnimationFrame(frame);
 }
 }
 </script>
-
-<!-- site layer: view only -->
-<style>
-#hz-view{position:fixed;z-index:50;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));
- font:600 14px/1 system-ui,sans-serif;color:#fff;background:#0009;border:1px solid #fff5;border-radius:999px;padding:11px 18px;min-height:40px;
- -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;opacity:.9;touch-action:manipulation}
-#hz-view:focus-visible{outline:2px solid #fff;outline-offset:2px}
-html.hz-clean #hz-view{opacity:.4}
-html.hz-clean .card,html.hz-clean .bar,html.hz-clean .hz-ui{display:none!important}
-</style>
-<button id="hz-view" type="button" aria-pressed="false">View only</button>
-<script>(()=>{const b=document.getElementById("hz-view"),r=document.documentElement;
-// every fixed overlay except the full-screen scene canvas and this button (the HUD canvas and its text have no id)
-const tag=()=>{for(const el of document.body.children){if(el===b||el.tagName==="SCRIPT"||el.tagName==="STYLE")continue;
- const s=getComputedStyle(el);if(s.position!=="fixed"||s.display==="none")continue;const q=el.getBoundingClientRect();
- if(el.tagName==="CANVAS"&&q.width>=innerWidth*.9&&q.height>=innerHeight*.9)continue;el.classList.add("hz-ui")}};
-const set=on=>{if(on)tag();r.classList.toggle("hz-clean",on);b.setAttribute("aria-pressed",on);b.textContent=on?"Controls":"View only";try{localStorage.setItem("hz-clean",on?"1":"0")}catch(e){}};
-b.onclick=()=>set(!r.classList.contains("hz-clean"));
-addEventListener("keydown",e=>{if(e.key==="v"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))set(!r.classList.contains("hz-clean"))});
-try{if(localStorage.getItem("hz-clean")==="1")set(true)}catch(e){}})();</script>
+<button class="vo" id="viewonly" type="button" title="Hide every control and see only the view (V). Tap the view to bring them back.">View only</button>
+<p class="hint" id="hint">Tap to show the controls</p>
+<script>
+/* VIEW ONLY: every control out of the way; a tap on the view (not a drag) or V brings them back. On a phone the view starts clear. */
+(()=>{const b=document.body,h=document.getElementById("hint"),cv=document.getElementById("gl");let t0=0,x0=0,y0=0,ht=0;
+ const set=on=>{b.classList.toggle("viewonly",on);try{localStorage.setItem("hz-clean",on?"1":"0");}catch(e){}clearTimeout(ht);h.classList.toggle("on",on);if(on)ht=setTimeout(()=>h.classList.remove("on"),2600);};
+ document.getElementById("viewonly").onclick=()=>set(true);
+ cv.addEventListener("pointerdown",e=>{t0=e.timeStamp;x0=e.clientX;y0=e.clientY;});
+ cv.addEventListener("pointerup",e=>{if(b.classList.contains("viewonly")&&e.timeStamp-t0<600&&Math.hypot(e.clientX-x0,e.clientY-y0)<8)set(false);});
+ addEventListener("keydown",e=>{if("vVhH".includes(e.key)&&!e.target.closest("input"))set(!b.classList.contains("viewonly"));});
+ let saved=null;try{saved=localStorage.getItem("hz-clean");}catch(e){}   /* your last choice is kept; a phone starts clear */
+ if(!/cap=1/.test(location.search)&&(saved==="1"||(saved===null&&matchMedia("(max-width: 760px), (pointer: coarse)").matches)))set(true);})();
+</script>
 </body>
 </html>
