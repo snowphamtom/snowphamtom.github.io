@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<!-- Unlisted working copy of Cube 48 Horizon. Copied from Taylor's PC; edit the source there, not here. -->
+<!-- Unlisted working copy of Cube 48 Horizon, copied from Taylor's PC. Edit the source there, not here. -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cube 48 · Horizon</title>
 <meta name="claude:search" content="A time-lapse of one whole day seen from a single fixed point, in one of nine places: lying among the mossy roots of an ancient cherry tree in full bloom, looking up through its crown at the sun, a hall of black marble and gold columns opening onto glowing clouds, a limestone grotto with sunlight falling through its roof into a turquoise pool, a temple carved into a white marble cliff above clear water, a storm at sea at night with lightning lighting the clouds, a city at dusk seen from above with its lit streets running to the mountains, a waterfall in a ravine shown in infrared colours, or beside a still lake under a fully grown cherry tree in bloom (a branching trunk with real bark, tens of thousands of five-petal flowers, petals falling and reflected in the water), or in the middle of the ocean: the viewer never moves, the sun rises, crosses the sky and sets, clouds drift, the stars turn around the pole at night. The sky is calculated from how sunlight scatters through the air, and calibrated so that at sunset it matches a measured sunset photograph. Sit and face the horizon as a panorama, or lie on your back and watch the whole sky dome.">
@@ -1989,5 +1989,21 @@ requestAnimationFrame(frame);
 }
 }
 </script>
+
+<!-- site layer: view only -->
+<style>
+#hz-view{position:fixed;z-index:50;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
+ font:600 13px/1 system-ui,sans-serif;color:#fff;background:#0008;border:1px solid #fff4;border-radius:999px;padding:9px 14px;
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;opacity:.85}
+#hz-view:focus-visible{outline:2px solid #fff;outline-offset:2px}
+html.hz-clean #hz-view{opacity:.35}
+html.hz-clean .card,html.hz-clean .bar,html.hz-clean #hud{display:none!important}
+</style>
+<button id="hz-view" type="button" aria-pressed="false">View only</button>
+<script>(()=>{const b=document.getElementById("hz-view"),r=document.documentElement;
+const set=on=>{r.classList.toggle("hz-clean",on);b.setAttribute("aria-pressed",on);b.textContent=on?"Controls":"View only";try{localStorage.setItem("hz-clean",on?"1":"0")}catch(e){}};
+b.onclick=()=>set(!r.classList.contains("hz-clean"));
+addEventListener("keydown",e=>{if(e.key==="v"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))set(!r.classList.contains("hz-clean"))});
+try{if(localStorage.getItem("hz-clean")==="1")set(true)}catch(e){}})();</script>
 </body>
 </html>
