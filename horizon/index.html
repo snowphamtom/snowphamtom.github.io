@@ -1992,16 +1992,20 @@ requestAnimationFrame(frame);
 
 <!-- site layer: view only -->
 <style>
-#hz-view{position:fixed;z-index:50;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));
- font:600 13px/1 system-ui,sans-serif;color:#fff;background:#0008;border:1px solid #fff4;border-radius:999px;padding:9px 14px;
- -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;opacity:.85}
+#hz-view{position:fixed;z-index:50;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));
+ font:600 14px/1 system-ui,sans-serif;color:#fff;background:#0009;border:1px solid #fff5;border-radius:999px;padding:11px 18px;min-height:40px;
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);cursor:pointer;opacity:.9;touch-action:manipulation}
 #hz-view:focus-visible{outline:2px solid #fff;outline-offset:2px}
-html.hz-clean #hz-view{opacity:.35}
-html.hz-clean .card,html.hz-clean .bar,html.hz-clean #hud{display:none!important}
+html.hz-clean #hz-view{opacity:.4}
+html.hz-clean .card,html.hz-clean .bar,html.hz-clean .hz-ui{display:none!important}
 </style>
 <button id="hz-view" type="button" aria-pressed="false">View only</button>
 <script>(()=>{const b=document.getElementById("hz-view"),r=document.documentElement;
-const set=on=>{r.classList.toggle("hz-clean",on);b.setAttribute("aria-pressed",on);b.textContent=on?"Controls":"View only";try{localStorage.setItem("hz-clean",on?"1":"0")}catch(e){}};
+// every fixed overlay except the full-screen scene canvas and this button (the HUD canvas and its text have no id)
+const tag=()=>{for(const el of document.body.children){if(el===b||el.tagName==="SCRIPT"||el.tagName==="STYLE")continue;
+ const s=getComputedStyle(el);if(s.position!=="fixed"||s.display==="none")continue;const q=el.getBoundingClientRect();
+ if(el.tagName==="CANVAS"&&q.width>=innerWidth*.9&&q.height>=innerHeight*.9)continue;el.classList.add("hz-ui")}};
+const set=on=>{if(on)tag();r.classList.toggle("hz-clean",on);b.setAttribute("aria-pressed",on);b.textContent=on?"Controls":"View only";try{localStorage.setItem("hz-clean",on?"1":"0")}catch(e){}};
 b.onclick=()=>set(!r.classList.contains("hz-clean"));
 addEventListener("keydown",e=>{if(e.key==="v"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))set(!r.classList.contains("hz-clean"))});
 try{if(localStorage.getItem("hz-clean")==="1")set(true)}catch(e){}})();</script>
