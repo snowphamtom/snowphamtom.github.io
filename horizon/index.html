@@ -3817,7 +3817,7 @@ requestAnimationFrame(frame);
   const wake=async()=>{try{if(navigator.wakeLock)await navigator.wakeLock.request("screen");}catch(e){}};wake();
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)wake();});
   /* a frame that refuses motion (claude.ai sandboxes every artifact this way) sends no orientation at all: say so once, and fly by touch */
-  setTimeout(()=>{if(window.__hzDOR&&!window.__hzDOR()){h.textContent="Motion is blocked in this frame · drag to look round";h.classList.add("on");clearTimeout(ht);ht=setTimeout(()=>h.classList.remove("on"),5000);}},1500);
+  setTimeout(()=>{if(window.__hzDOR&&!window.__hzDOR()){h.textContent=(window.top!==window?"This frame blocks the phone's motion sensors · the gyro works at sequesteredyeti.art/horizon":"No motion reading yet · check the browser's motion permission")+" · drag to look round";h.classList.add("on");clearTimeout(ht);ht=setTimeout(()=>h.classList.remove("on"),7000);}},4500);
 };})();
 </script>
 </body>
